@@ -212,13 +212,56 @@ public final class Misc {
         static void compose(String s) { if (ic == null || s.isEmpty() && !half) return; half = !s.isEmpty(); try { ic.setComposingText(s, 1); if (!half) ic.finishComposingText(); } catch (RemoteException e) { } }
         static boolean action() { if (ic == null || ei == null) return false; int k = ei.imeOptions & EditorInfo.IME_MASK_ACTION; if (k == 0 || k == 1 || (ei.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0) return false; try { ic.performEditorAction(k); return true; } catch (RemoteException e) { return false; } }
     }
-    /** There is no wallpaper, but apps cut a picture to the size that one would have: as wide and as high as the longer side of the display */
+    /** The wallpaper: one picture for the whole screen, kept in /data/system/wallpaper. Apps cut a picture to the size that one would have: as wide and as high as the longer side of the display. */
     abstract static class Wall extends android.app.IWallpaperManager.Stub {
+        private static final File FILE = new File("/data/system/wallpaper"), ID = new File("/data/system/wallpaper.id");
         private static int side() { int[] s = Sys.display(); return Math.max(s[0], s[1]); }
+        /** Its number; -1 while there is none. */
+        private static synchronized int id() {
+            if (!FILE.exists()) return -1;
+            try { return Integer.parseInt(Apps.read(ID).trim()); } catch (Exception e) { return 1; }
+        }
+        private static synchronized int next() {
+            int n = Math.max(id(), 0) + 1;
+            try { Apps.write(ID, ("" + n).getBytes("UTF-8")); } catch (Exception e) { }
+            return n;
+        }
+        private static ParcelFileDescriptor open() {
+            if (!FILE.exists()) return null;
+            try { return ParcelFileDescriptor.open(FILE, ParcelFileDescriptor.MODE_READ_ONLY); } catch (java.io.IOException e) { return null; }
+        }
         public int getWidthHint(int d) { return side(); }
         public int getHeightHint(int d) { return side(); }
         public boolean isWallpaperSupported(String p) { return true; }
         public boolean isSetWallpaperAllowed(String p) { return true; }
+        public boolean isWallpaperBackupEligible(int user, int which) { return false; }
+        public boolean setLockWallpaperCallback(IWallpaperManagerCallback cb) { return true; }
+        public int getWallpaperIdForUser(int user, int which) { return id(); }
+        public ParcelFileDescriptor getWallpaper(String pkg, IWallpaperManagerCallback cb, int which, Bundle out, int user) { return open(); }
+        public ParcelFileDescriptor getWallpaperWithFeature(String pkg, String feature, IWallpaperManagerCallback cb, int which, Bundle out, int user) { return open(); }
+        static File file() { return FILE; }
+        /** The picture on disk, or null. */
+        static android.graphics.Bitmap picture() { if (!FILE.exists()) return null; try { byte[] data = new byte[(int) FILE.length()]; try (java.io.FileInputStream i = new java.io.FileInputStream(FILE)) { int n = 0, k; while (n < data.length && (k = i.read(data, n, data.length - n)) > 0) n += k; } android.graphics.Bitmap x = android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length); if (x == null) { x = android.graphics.BitmapFactory.decodeFile(FILE.getPath()); } if (x == null) android.util.Log.w("tinydroid", "picture() decode failed, size=" + FILE.length()); return x; } catch (Throwable t) { android.util.Log.w("tinydroid", "picture() failed", t); return null; } }
+        /** Not alive: the picture lies in a window of its own, behind all the others (Wm.wallpaper). */
+        public WallpaperInfo getWallpaperInfo(int user) { return null; }
+        public void clearWallpaper(String pkg, int which, int user) { FILE.delete(); next(); Wm.get().wallpaper(); }
+        /** The app writes a picture (PNG, JPEG) into the end that is given back; it is kept when the stream is closed, and then the one who waits is told. */
+        public ParcelFileDescriptor setWallpaper(String name, String pkg, android.graphics.Rect crop, boolean backup, Bundle extras, int which, final IWallpaperManagerCallback done, int user) {
+            try {
+                final ParcelFileDescriptor[] p = ParcelFileDescriptor.createPipe();
+                if (extras != null) extras.putInt("android.service.wallpaper.extra.ID", next());
+                new Thread(() -> {
+                    try (java.io.InputStream i = new ParcelFileDescriptor.AutoCloseInputStream(p[0])) {
+                        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                        Store.copy(i, o);
+                        if (o.size() > 0) Apps.write(FILE, o.toByteArray());
+                    } catch (Exception e) { android.util.Log.w("tinydroid", "wallpaper", e); }
+                    Wm.get().wallpaper();
+                    if (done != null) try { done.onWallpaperChanged(); } catch (RemoteException e) { }
+                }, "wallpaper").start();
+                return p[1];
+            } catch (java.io.IOException e) { android.util.Log.w("tinydroid", "wallpaper", e); return null; }
+        }
     }
     public abstract static class Storage extends IStorageManager.Stub {
         public StorageVolume[] getVolumeList(int uid, String pkg, int flags) {

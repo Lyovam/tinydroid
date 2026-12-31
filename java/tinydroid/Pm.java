@@ -33,7 +33,7 @@ public abstract class Pm extends IPackageManager.Stub {
 
     /** The storage that all apps lie on, as every phone calls its own (StorageManager.UUID_DEFAULT). Some send it on as a text, and break off if there is none. */
     private static final java.util.UUID STORAGE = new java.util.UUID(0x412176649172527aL, 0xb3d5edabb50a7d69L);
-    static final String[] FEATURES = { "android.hardware.touchscreen", "android.hardware.touchscreen.multitouch", "android.hardware.touchscreen.multitouch.distinct", "android.hardware.faketouch", "android.hardware.screen.portrait", "android.hardware.screen.landscape", "android.hardware.wifi", "android.hardware.ram.low", "android.hardware.audio.output", "android.software.input_methods", "android.software.print" };
+    static final String[] FEATURES = { "android.hardware.touchscreen", "android.hardware.touchscreen.multitouch", "android.hardware.touchscreen.multitouch.distinct", "android.hardware.faketouch", "android.hardware.screen.portrait", "android.hardware.screen.landscape", "android.hardware.wifi", "android.hardware.ram.low", "android.hardware.audio.output", "android.software.input_methods", "android.software.print", "android.software.app_widgets" };
     /** What a television has and other devices do not, and what it has not: the mouse is a finger there as well, but no app may count on one. */
     private static final String[] TV = { PackageManager.FEATURE_TELEVISION, PackageManager.FEATURE_LEANBACK };
     private static final List<String> NO_TV = Arrays.asList("android.hardware.touchscreen", "android.hardware.touchscreen.multitouch", "android.hardware.touchscreen.multitouch.distinct", "android.hardware.screen.portrait");
@@ -469,7 +469,16 @@ public abstract class Pm extends IPackageManager.Stub {
         public void showAppDetailsAsUser(android.app.IApplicationThread c, String from, String feat, ComponentName n, android.graphics.Rect at, android.os.Bundle o, android.os.UserHandle u) { Atm.get().start(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", n.getPackageName(), null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), null, null, -1, null, o); }
         public void startActivityAsUser(android.app.IApplicationThread c, String from, String feat, ComponentName n, android.graphics.Rect at, android.os.Bundle o, android.os.UserHandle u) { Atm.get().start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(n).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), null, null, -1, null, o); }
     }
-    List<ResolveInfo> receivers(Intent i, String type, int flags) { ArrayList<ResolveInfo> l = new ArrayList<>(); if (app != null) find(app.receivers, i, type, flags, l, act); return l; }
+    List<ResolveInfo> receivers(Intent i, String type, int flags) {
+        ArrayList<ResolveInfo> l = new ArrayList<>();
+        if (app != null) find(app.receivers, i, type, flags, l, act);
+        // widgets (and other cross-app callers) may target a receiver in another installed app by component
+        if (l.isEmpty() && i != null && i.getComponent() != null) {
+            ActivityInfo ai = getReceiverInfo(i.getComponent(), flags | 0x200, 0);
+            if (ai != null) { ResolveInfo r = new ResolveInfo(); r.activityInfo = ai; r.match = 0x108000; r.isDefault = true; l.add(r); }
+        }
+        return l;
+    }
     List<ResolveInfo> services(Intent i, String type, int flags) { ArrayList<ResolveInfo> l = new ArrayList<>(); if (app != null) find(app.services, i, type, flags, l, srv); return l; }
     public ParceledListSlice queryIntentActivities(Intent i, String type, int flags, int user) { return new ParceledListSlice<>(activities(i, type, flags)); }
     public ParceledListSlice queryIntentReceivers(Intent i, String type, int flags, int user) { return new ParceledListSlice<>(receivers(i, type, flags)); }

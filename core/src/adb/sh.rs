@@ -536,7 +536,19 @@ impl Sh {
     }
     /// Shall the program go on after this command?
     fn stop(&self) -> bool { self.over.is_some() || self.jump.is_some() || self.back.is_some() }
-    pub fn run<'a>(&'a mut self, n: &'a Node, fd: Fds) -> Fut<'a, i32> { Box::pin(async move { let r = self.step(n, fd).await; self.status = r; if r != 0 && self.flags.contains('e') && matches!(n, Node::Cmd(..) | Node::Pipe(_)) { self.over.get_or_insert(r); } r }) }
+    pub fn run<'a>(&'a mut self, n: &'a Node, fd: Fds) -> Fut<'a, i32> {
+        Box::pin(async move {
+            // (what root does, it does as root: files and programs are open to it)
+            let cx = self.cx.clone();
+            let (was, had) = (cx.vm().ext.files.watch.root.replace(self.uid == super::ROOT), cx.0.root.replace(self.uid == super::ROOT));
+            let r = self.step(n, fd).await;
+            cx.vm().ext.files.watch.root.set(was);
+            cx.0.root.set(had);
+            self.status = r;
+            if r != 0 && self.flags.contains('e') && matches!(n, Node::Cmd(..) | Node::Pipe(_)) { self.over.get_or_insert(r); }
+            r
+        })
+    }
     async fn step(&mut self, n: &Node, mut fd: Fds) -> i32 {
         let bad = |e: String| format!("/system/bin/sh: {e}\n");
         match n {

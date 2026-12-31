@@ -92,7 +92,7 @@ Every app gets a new process of Tinydroid. `adb` stays connected over that, and 
 
 There is no debugger (JDWP) yet: "Run" in Android Studio works, "Debug" does not.
 
-The port is open to this computer only, and it does not ask for a key. The shell is that of a phone from the shop: it has no root and sees no data of apps that are not debuggable.
+The port is open to this computer only, and it does not ask for a key. The shell is that of a phone: `adb root` makes new shells root, and `adb unroot` puts them back. Apps get root through `su`.
 
 `tinydroid --console` opens the same shell without adb. `help` lists what Tinydroid adds to it.
 
@@ -207,7 +207,7 @@ These limits are part of the source code as well. [CONTRIBUTING.md](../CONTRIBUT
 
 **No automation of released apps.** A person at the window can do anything. A program can tap, type, and read the views of an app only while the app is debuggable, which is what Android Studio builds while you work on it, and what released apps are not. Our own home screen and settings are open to it as well. This holds for `adb`, for scripts, and for other apps. Pictures of the screen are not covered: `screencap` takes one of any app, as the button of your keyboard does. And what comes in through the window, or through the page of `--serve`, counts as a person; a program that moves the mouse cannot be told from one. Automating the apps of others is what bots do, and Tinydroid shall not be a tool for that. If you test your own app, use its debug build.
 
-**No root.** The shell has the rights that the shell of a phone has. `run-as` opens the data of debuggable apps.
+**Root is open.** `su` gives root to any app or shell at once, without a question, and `adb root` makes new adb shells root. So the shell sees the data of all apps, and `su -c` runs any command as root. `run-as` still opens the data of debuggable apps.
 
 **No disguise.** The device says that it is Tinydroid. It does not take the name of another phone, does not claim that a store has installed an app, and reports no check as passed that it has not made. Apps that insist on a certified phone, as many banking apps and some games do, refuse to run. That is their decision, and we do not work around it.
 

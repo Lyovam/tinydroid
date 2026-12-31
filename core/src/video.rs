@@ -237,16 +237,16 @@ pub struct Core {
     /// pictures in other hands that are not decoded yet; nobody brings more input
     owed: usize, closed: bool,
 }
-pub struct Decoder { c: Rc<RefCell<Core>> }
+pub struct CoreDecoder { c: Rc<RefCell<Core>> }
 
-impl Drop for Decoder { fn drop(&mut self) { self.close(); } }
-impl Decoder {
+impl Drop for CoreDecoder { fn drop(&mut self) { self.close(); } }
+impl CoreDecoder {
     /// H.264
-    pub fn new() -> Decoder { Decoder::with(crate::h264::reader()) }
+    pub fn new() -> CoreDecoder { CoreDecoder::with(crate::h264::reader()) }
     /// H.265
-    pub fn hevc() -> Decoder { Decoder::with(crate::h265::reader()) }
-    fn with(r: Box<dyn Reader>) -> Decoder {
-        Decoder { c: Rc::new_cyclic(|w| {
+    pub fn hevc() -> CoreDecoder { CoreDecoder::with(crate::h265::reader()) }
+    fn with(r: Box<dyn Reader>) -> CoreDecoder {
+        CoreDecoder { c: Rc::new_cyclic(|w| {
             let mut plan = r.fresh(true);
             plan.told().job = Job::Plan;
             plan.told().core = w.clone();
@@ -281,13 +281,35 @@ impl Decoder {
     /// Units that could not be decoded
     pub fn bad(&self) -> u32 { self.c.borrow().real.heard().bad }
     /// Forget everything but the parameter sets (a jump in the stream). Pictures in other hands stay what they are.
-    pub fn flush(&mut self) { let n = Decoder::with(self.c.borrow().plan.fresh(true)); *self = n; }
+    pub fn flush(&mut self) { let n = CoreDecoder::with(self.c.borrow().plan.fresh(true)); *self = n; }
     /// No more input: show what is left.
     pub fn drain(&mut self) { let mut c = self.c.borrow_mut(); c.plan.finish(); c.plan.told().show(0); c.order(); }
     /// Is there something that `work` should do now?
     pub fn due(&self) -> bool { self.c.borrow().next(None) }
     /// Decode up to `n` macroblocks of what is due. True when that is done.
     pub fn work(&mut self, n: usize) -> bool { self.c.borrow_mut().turn(n, None) }
+}
+/// A decoder of the runtime: the ones written here (H.264, H.265) and the ones on FFmpeg (VP9, AV1).
+pub enum Decoder { Core(CoreDecoder), Vid(crate::ffvid::FfDecoder) }
+impl Decoder {
+    /// H.264
+    pub fn new() -> Decoder { Decoder::Core(CoreDecoder::new()) }
+    /// H.265
+    pub fn hevc() -> Decoder { Decoder::Core(CoreDecoder::hevc()) }
+    /// VP9 (GPU through FFmpeg where it can)
+    pub fn vp9() -> Decoder { Decoder::Vid(crate::ffvid::FfDecoder::new(0)) }
+    /// AV1 (GPU through FFmpeg where it can, CPU otherwise)
+    pub fn av1() -> Decoder { Decoder::Vid(crate::ffvid::FfDecoder::new(1)) }
+    /// Setup data the container gave (csd-0)
+    pub fn config(&mut self, d: &[u8]) { if let Decoder::Vid(x) = self { x.config(d); } }
+    pub fn push(&mut self, d: &[u8], pts: i64) { match self { Decoder::Core(x) => x.push(d, pts), Decoder::Vid(x) => x.push(d, pts) } }
+    pub fn size(&self) -> Option<(usize, usize, [usize; 4])> { match self { Decoder::Core(x) => x.size(), Decoder::Vid(x) => x.size() } }
+    pub fn frame(&mut self) -> Option<Rc<Shot>> { match self { Decoder::Core(x) => x.frame(), Decoder::Vid(x) => x.frame() } }
+    pub fn bad(&self) -> u32 { match self { Decoder::Core(x) => x.bad(), Decoder::Vid(x) => x.bad() } }
+    pub fn flush(&mut self) { match self { Decoder::Core(x) => x.flush(), Decoder::Vid(x) => x.flush() } }
+    pub fn drain(&mut self) { match self { Decoder::Core(x) => x.drain(), Decoder::Vid(x) => x.drain() } }
+    pub fn due(&self) -> bool { match self { Decoder::Core(x) => x.due(), Decoder::Vid(x) => x.due() } }
+    pub fn work(&mut self, n: usize) -> bool { match self { Decoder::Core(x) => x.work(n), Decoder::Vid(x) => x.work(n) } }
 }
 impl Core {
     /// Hand on what the headers have told.

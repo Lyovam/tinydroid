@@ -19,4 +19,21 @@ fn main() {
     ] { b.define(k, v); }
     if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") { b.compiler("clang").include("sqlite/include").flag("-nostdlibinc").flag("-fno-builtin-printf").opt_level_str("z"); } else { b.opt_level(2); }
     b.compile("sqlite3");
+    // FFmpeg: hardware decoders for VP9 and AV1 (ffvid.rs). Without its headers the program
+    // builds as before, only without those codecs.
+    println!("cargo:rerun-if-env-changed=TINYDROID_FFMPEG");
+    println!("cargo:rerun-if-changed=ffshim/ffshim.c");
+    let ff = std::path::PathBuf::from(std::env::var("TINYDROID_FFMPEG").unwrap_or_else(|_| "../third_party/ffmpeg".to_string()));
+    let ff = if ff.is_absolute() { ff } else { std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join(ff) };
+    if ff.join("include/libavcodec/avcodec.h").exists() {
+        let mut f = cc::Build::new();
+        f.file("ffshim/ffshim.c").include(ff.join("include")).opt_level(2);
+        if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") { f.define("_CRT_SECURE_NO_WARNINGS", None); }
+        f.compile("ffshim");
+        println!("cargo:rustc-link-search=native={}", ff.join("lib").display());
+        println!("cargo:rustc-link-lib=avcodec");
+        println!("cargo:rustc-link-lib=avutil");
+        println!("cargo:rustc-link-lib=swscale");
+        println!("cargo:rustc-cfg=have_ffmpeg");
+    }
 }

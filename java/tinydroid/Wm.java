@@ -104,6 +104,33 @@ public abstract class Wm extends IWindowManager.Stub {
             t.apply();
         }
     }
+    private SurfaceControl wallsc; private int ww, wh; private long wallat = -1, wlen = -1;
+    /** The wallpaper lies in a window of its own behind everything, as wide as the screen: a picture from /data/system/wallpaper (Misc.Wall), cut in the middle. */
+    synchronized void wallpaper() {
+        Log.i("tinydroid", "wallpaper() called");
+        java.io.File f = Misc.Wall.file();
+        Rect d = screen();
+        long at = f.exists() ? f.lastModified() : -1, len = f.length();
+        if (at == wallat && len == wlen && d.width() == ww && d.height() == wh) return;
+        wallat = at; wlen = len; ww = d.width(); wh = d.height();
+        if (wallsc != null) { try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) { t.hide(wallsc); t.remove(wallsc); t.apply(); } wallsc = null; }
+        if (at < 0) { Log.i("tinydroid", "wallpaper() no file"); return; }
+        android.graphics.Bitmap b = Misc.Wall.picture();
+        if (b == null || b.getWidth() <= 0 || b.getHeight() <= 0) { Log.w("tinydroid", "wallpaper() no bitmap"); return; }
+        SurfaceControl sc = new SurfaceControl.Builder(ss).setName("wallpaper").setBufferSize(d.width(), d.height()).build();
+        Surface s = new Surface(); s.copyFrom(sc);
+        try {
+            android.graphics.Canvas c = s.lockCanvas(null);
+            try {
+                float k = Math.max((float) d.width() / b.getWidth(), (float) d.height() / b.getHeight());
+                float sw = d.width() / k, sh = d.height() / k, l = (b.getWidth() - sw) / 2, tp = (b.getHeight() - sh) / 2;
+                Rect src = new Rect(Math.round(l), Math.round(tp), Math.round(l + sw), Math.round(tp + sh));
+                c.drawBitmap(b, src, new Rect(0, 0, d.width(), d.height()), new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+            } finally { s.unlockCanvasAndPost(c); }
+            wallsc = sc;
+            try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) { t.setLayer(sc, 1).setPosition(sc, 0, 0).show(sc); t.apply(); }
+        } catch (RuntimeException e) { Log.w("tinydroid", "wallpaper() failed", e); try (SurfaceControl.Transaction t = new SurfaceControl.Transaction()) { t.remove(sc).apply(); } } finally { s.release(); b.recycle(); }
+    }
     private SurfaceControl dimmer; private boolean dimmed;
     /** What lies behind the topmost window that wants it gets darker. */
     private void dim(SurfaceControl.Transaction t) {
@@ -270,6 +297,7 @@ public abstract class Wm extends IWindowManager.Stub {
     private static IBinder owner(Win w) { while (w.parent != null) w = w.parent; return w.a.token; }
     /** The device is held another way. The windows of this activity get their new places, or without one those that belong to none. */
     void turned(IBinder t) {
+        wallpaper();
         android.content.res.Configuration c = Boot.config();
         for (Win w : new ArrayList<>(wins)) {
             IBinder o = owner(w);
@@ -676,6 +704,7 @@ public abstract class Wm extends IWindowManager.Stub {
                 if (vis == View.VISIBLE && w.a.width == -1 && w.a.height == -1) wm.hideBar(hide);
             }
             wm.layout(w);
+            if (w.on == null) wm.wallpaper();
             if (vis == View.VISIBLE) {
                 if (w.sc == null) {
                     w.sc = new SurfaceControl.Builder(wm.ss).setName(String.valueOf(w.a.getTitle())).setBufferSize(Math.max(1, w.frame.width()), Math.max(1, w.frame.height())).setParent(w.on == null ? null : w.on.sc).build();

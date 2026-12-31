@@ -120,7 +120,7 @@ class Platform {
             eq(in ? "" : f[27] + read("/proc/self/maps"), "");
             // the folders, too: how many processors there are is often counted there
             eq(new File("/sys/devices/system/cpu").listFiles((d, n) -> n.matches("cpu[0-9]+")).length, Runtime.getRuntime().availableProcessors()); eq(new File("/proc").isDirectory() && Arrays.asList(new File("/proc").list()).contains(f[0]), true); eq(new File("/proc/self/fd").list().length > 2, true);
-            eq(new File("/proc/self/task").listFiles().length > 3, true); eq(new File("/system/bin/sh").canExecute() && new File("/system/bin/ls").isFile(), true); for (String n : new String[] { "/system/bin/su", "/dev/not-there", "/proc/not-there", "/sys/devices/system/cpu/cpu99" }) eq(new File(n).exists(), false);
+            eq(new File("/proc/self/task").listFiles().length > 3, true); eq(new File("/system/bin/sh").canExecute() && new File("/system/bin/ls").isFile(), true); for (String n : new String[] { "/dev/not-there", "/proc/not-there", "/sys/devices/system/cpu/cpu99" }) eq(new File(n).exists(), false); eq(new File("/system/bin/su").exists() && new File("/system/xbin/su").exists(), true);
             try (java.nio.file.DirectoryStream<java.nio.file.Path> l = Files.newDirectoryStream(Paths.get("/proc/self"))) { int n = 0; for (java.nio.file.Path p : l) n++; eq(n > 8, true); }
         });
         s.test("where the app lies", () -> {

@@ -148,8 +148,9 @@ class Other {
         });
         s.test("exec", () -> {
             eq(run("getprop", "ro.build.version.sdk")[1], "30\n"); eq(run("/system/bin/sh", "-c", "echo a b; echo c >&2; exit 3"), null, "3", "a b\n", "c\n"); eq(run("/system/bin/sh", "-c", "echo a > /dev/stderr; echo b > /dev/stdout"), null, "0", "b\n", "a\n");
-            for (String[] c : new String[][] { { "su" }, { "/system/xbin/su", "-c", "id" }, { "not-there" }, { "/system/bin/not-there" } }) try { run(c); eq(1, 2); } catch (IOException e) { eq(e.getMessage().contains("error=2, No such file or directory"), true); }
-            eq(run("which", "su"), null, "1", "", ""); eq(run("id", "-u")[1], android.os.Process.myUid() + "\n");
+            for (String[] c : new String[][] { { "not-there" }, { "/system/bin/not-there" } }) try { run(c); eq(1, 2); } catch (IOException e) { eq(e.getMessage().contains("error=2, No such file or directory"), true); }
+            eq(run("/system/xbin/su", "-c", "id")[0], "0");
+            eq(run("which", "su"), null, "0", "/system/bin/su\n", ""); eq(run("id", "-u")[1], android.os.Process.myUid() + "\n");
             // both ways at once, more than a pipe holds
             byte[] d = new byte[300_000]; new Random(9).nextBytes(d); Process p = new ProcessBuilder("cat").start(); Thread t = new Thread(() -> { try (OutputStream o = p.getOutputStream()) { o.write(d); } catch (IOException e) { } }); t.start(); eq(Arrays.equals(Suite.all(p.getInputStream()), d), true); eq(p.waitFor(), 0);
             // on the main thread, waiting for something that asks the package manager

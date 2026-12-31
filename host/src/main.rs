@@ -158,6 +158,26 @@ pub fn outside(data: &str, share: &str, guest: &str) -> Option<String> {
 }
 /// The APK of what is opened: "<apk>", or "<apk> intent:..." with what for. Its name may have spaces.
 fn apk(open: &str) -> &str { open.split(" intent:").next().unwrap_or("") }
+/// The home screen of a launcher that somebody installed, as the device names its file, if there is one.
+fn default_home(data: &str) -> Option<String> {
+    let app = format!("{data}/data/app");
+    let mut l: Vec<_> = std::fs::read_dir(format!("{data}/data/system/apps")).ok()?.flatten().map(|e| e.path()).filter(|p| { let n = p.file_name().unwrap_or_default().to_string_lossy().into_owned(); n.starts_with("data-app-") && n.ends_with(".txt") }).collect();
+    l.sort();
+    for p in l {
+        let Ok(t) = disk::text(p.to_string_lossy().as_ref()) else { continue };
+        let mut it = t.lines();
+        let Some(pkg) = it.nth(1) else { continue };
+        if pkg.is_empty() { continue; }
+        // name, main activity, version; then what it is: code, target, icon, theme, whether it is a home screen, languages
+        let _ = (it.next(), it.next(), it.next());
+        let home = it.next().is_some_and(|x| x.split(' ').nth(4) == Some("1"));
+        if !home { continue; }
+        if std::path::Path::new(&format!("{app}/{pkg}")).is_dir() { return Some(format!("/data/app/{pkg}")); }
+        let stem = p.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+        if let Ok(d) = std::fs::read_dir(&app) { for e in d.flatten() { let n = e.file_name().to_string_lossy().into_owned(); if n.ends_with(".apk") && format!("data-app-{n}") == stem { return Some(format!("/data/app/{n}")); } } }
+    }
+    None
+}
 /// The browser has started this process with an address. False: another one has it now, or nobody waits for it.
 fn linked(o: &mut Opt) -> bool {
     let Some(u) = &o.link else { return true };
@@ -451,6 +471,8 @@ fn run(mut o: Opt, raw: Vec<String>) -> Result<(), String> {
     for a in &o.apps { let p = std::path::Path::new(a); let mut n = p.file_stem().map_or("app".into(), |x| x.to_string_lossy().into_owned()); if n == "base" { n = p.parent().and_then(|x| x.file_name()).map_or(n, |x| x.to_string_lossy().into_owned()); } lend(&mut fs, a, &n); }
     if !lent.is_empty() { o.cfg.props.push(("tinydroid.lent".into(), lent.join("/"))); }
     if let Some(g) = &o.open { guest = g.clone(); }
+    // a launcher that somebody installed is the home screen from now on
+    if guest.is_empty() { if let Some(h) = default_home(&o.data) { guest = h; } }
     // (only the home screen gets to know the key, and sees what waits to be sent)
     if let (Some(s), true) = (tally::begin(&o.data), guest.is_empty()) { o.cfg.props.push(("tinydroid.stats".into(), s)); vault::HOME.store(true, std::sync::atomic::Ordering::Relaxed); }
     card::of(&o.data, apk(&guest));
@@ -928,6 +950,7 @@ fn window(o: Opt, mut m: Machine, guest: String, t0: std::time::Instant, sound: 
     let (mut drawn, mut coarse) = (0u32, 0u32);
     // it has more pixels than usual, and for so many seconds, less those when it did, the card has not kept up
     let (mut behind, mut heavy) = (0u32, false);
+    let home = default_home(&o.data).unwrap_or_default();
     let mut close: Option<std::time::Instant> = None;
     // what became of the app before this one
     let mut died = o.died.as_ref().map(|c| tr!("The app stopped while opening (code {0}).", c)).or_else(|| Some(match (o.rose?.0 == os::STUCK, o.open.is_some()) {
@@ -964,7 +987,7 @@ fn window(o: Opt, mut m: Machine, guest: String, t0: std::time::Instant, sound: 
         for e in m.events() {
             match e {
                 Event::Home if close.is_some() => end(&mut m),
-                Event::Home => go("", &mut m, &mut adb),
+                Event::Home => go(&home, &mut m, &mut adb),
                 Event::Open(x) => go(&x, &mut m, &mut adb),
                 Event::Drawn(_) => { w::drawn(); fell(&mut m, None); if let Some(c) = died.take() { tinydroid_core::fw::sysui::toast(&mut m.vm, &format!("{c} {}", details()), 8000); } }
                 Event::Crash(s) => { eprintln!("crash: {s}"); fell(&mut m, Some((&guest, &s))); }
@@ -988,6 +1011,7 @@ fn window(o: Opt, mut m: Machine, guest: String, t0: std::time::Instant, sound: 
                 Ask::Say(t) => { tinydroid_core::fw::sysui::toast(&mut m.vm, &t, 5000); }
                 Ask::Fps(n) => m.fps(n),
                 Ask::Turn => m.turn(""),
+                Ask::TinyHome => go("/system/app/home.apk", &mut m, &mut adb),
                 Ask::Meter => m.tell("Ltinydroid/Prefs;", "meter(Ljava/lang/String;)V", ""),
                 Ask::Full(on) => {
                     let (x, y) = m.size();
@@ -1005,7 +1029,7 @@ fn window(o: Opt, mut m: Machine, guest: String, t0: std::time::Instant, sound: 
         if os::MUTE.load(std::sync::atomic::Ordering::Relaxed) == 2 { fell(&mut m, Some((&guest, ""))); go(&guest, &mut m, &mut adb); }
         // the home screen and its settings stay in this process, so nobody says that they have saved; but then nothing is left to do for a while
         if close.is_some_and(|c| { let t = c.elapsed().as_millis(); t > 2500 || t > 250 && d > 80_000_000 }) { end(&mut m); }
-        if m.vm.exit_code.is_some() { if close.is_some() { end(&mut m); } go("", &mut m, &mut adb); }
+        if m.vm.exit_code.is_some() { if close.is_some() { end(&mut m); } go(&home, &mut m, &mut adb); }
         w::pump(&mut m);
         { let mut s = sound.borrow_mut(); if !s.pcm.is_empty() { os::sound::play(&s.pcm); s.pcm.clear(); } }
         let now = std::time::Instant::now();

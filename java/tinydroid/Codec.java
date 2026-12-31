@@ -28,8 +28,8 @@ import java.util.Map;
  */
 public final class Codec implements Runnable {
     /** All decoders: the first ones are for pictures, the others for sound (Tune). */
-    private static final int FILMS = 2;
-    private static final String[] NAMES = { "OMX.tinydroid.avc.decoder", "OMX.tinydroid.hevc.decoder", "OMX.tinydroid.aac.decoder", "OMX.tinydroid.mp3.decoder", "OMX.tinydroid.vorbis.decoder", "OMX.tinydroid.raw.decoder", "OMX.tinydroid.flac.decoder", "OMX.tinydroid.opus.decoder" }, MIMES = { MediaFormat.MIMETYPE_VIDEO_AVC, MediaFormat.MIMETYPE_VIDEO_HEVC, MediaFormat.MIMETYPE_AUDIO_AAC, MediaFormat.MIMETYPE_AUDIO_MPEG, MediaFormat.MIMETYPE_AUDIO_VORBIS, MediaFormat.MIMETYPE_AUDIO_RAW, MediaFormat.MIMETYPE_AUDIO_FLAC, MediaFormat.MIMETYPE_AUDIO_OPUS };
+    private static final int FILMS = 4;
+    private static final String[] NAMES = { "OMX.tinydroid.avc.decoder", "OMX.tinydroid.hevc.decoder", "OMX.tinydroid.vp9.decoder", "OMX.tinydroid.av1.decoder", "OMX.tinydroid.aac.decoder", "OMX.tinydroid.mp3.decoder", "OMX.tinydroid.vorbis.decoder", "OMX.tinydroid.raw.decoder", "OMX.tinydroid.flac.decoder", "OMX.tinydroid.opus.decoder", "OMX.tinydroid.ac3.decoder", "OMX.tinydroid.eac3.decoder", "OMX.tinydroid.dts.decoder" }, MIMES = { MediaFormat.MIMETYPE_VIDEO_AVC, MediaFormat.MIMETYPE_VIDEO_HEVC, MediaFormat.MIMETYPE_VIDEO_VP9, MediaFormat.MIMETYPE_VIDEO_AV1, MediaFormat.MIMETYPE_AUDIO_AAC, MediaFormat.MIMETYPE_AUDIO_MPEG, MediaFormat.MIMETYPE_AUDIO_VORBIS, MediaFormat.MIMETYPE_AUDIO_RAW, MediaFormat.MIMETYPE_AUDIO_FLAC, MediaFormat.MIMETYPE_AUDIO_OPUS, MediaFormat.MIMETYPE_AUDIO_AC3, MediaFormat.MIMETYPE_AUDIO_EAC3, "audio/vnd.dts" };
     private static int find(String[] l, String s) { for (int i = 0; i < l.length; i++) if (l[i].equalsIgnoreCase(s)) return i; return -1; }
     /** Pictures ready for the app before it takes them; the decoder makes them when they are about to be shown. */
     private static final int AHEAD = 2;
@@ -49,6 +49,10 @@ public final class Codec implements Runnable {
     static native int fits(long d);
     static native void close(long d);
     static native void push(long d, long at, int size, long time);
+    /** Setup data the container gave (csd-0): av1C for AV1. */
+    static native void config(long d, long at, int size);
+    /** Decoders for VP9 and AV1 on FFmpeg are on board. */
+    static native int hw();
     /** Decode up to n macroblocks; true when every picture that will soon be seen is there. */
     static native boolean work(long d, int n);
     /** Is there anything to do for `work`? That changes when a picture is shown or given back. */
@@ -132,7 +136,7 @@ public final class Codec implements Runnable {
         if (kind >= FILMS) { if (ear == 0) ear = Tune.start(MIMES[kind], num(MediaFormat.KEY_SAMPLE_RATE, 44100), num(MediaFormat.KEY_CHANNEL_COUNT, 2), csd(0), csd(1)); if (ear == 0) throw new IllegalStateException("start failed"); }
         else if (dec == 0) {
             dec = open(kind);
-            for (int i = 0; i < 3; i++) { Object o = format.get("csd-" + i); if (o instanceof ByteBuffer) { byte[] b = new byte[((ByteBuffer) o).remaining()]; ((ByteBuffer) o).duplicate().get(b); long p = mem.allocateMemory(b.length + 1); for (int k = 0; k < b.length; k++) mem.putByte(p + k, b[k]); push(dec, p, b.length, 0); mem.freeMemory(p); } }
+            for (int i = 0; i < 3; i++) { Object o = format.get("csd-" + i); if (o instanceof ByteBuffer) { byte[] b = new byte[((ByteBuffer) o).remaining()]; ((ByteBuffer) o).duplicate().get(b); long p = mem.allocateMemory(b.length + 1); for (int k = 0; k < b.length; k++) mem.putByte(p + k, b[k]); if (kind < 2) push(dec, p, b.length, 0); else if (kind == 3 && i == 0) config(dec, p, b.length); mem.freeMemory(p); } }
             work(dec, 1);
             // ten bits for a sample, for example: the app has to know now that it needs something else
             if (fits(dec) < 0) { close(dec); dec = 0; throw new IllegalStateException("start failed: " + MIMES[kind] + " of a kind that this decoder does not know"); }
@@ -456,11 +460,20 @@ public final class Codec implements Runnable {
         int[] p = i == 1 ? new int[] { MediaCodecInfo.CodecProfileLevel.HEVCProfileMain } : new int[] { MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline, MediaCodecInfo.CodecProfileLevel.AVCProfileMain, MediaCodecInfo.CodecProfileLevel.AVCProfileHigh, 0x10000, 0x80000 };
         MediaCodecInfo.CodecProfileLevel[] l = new MediaCodecInfo.CodecProfileLevel[p.length];
         for (int k = 0; k < p.length; k++) { l[k] = new MediaCodecInfo.CodecProfileLevel(); l[k].profile = p[k]; l[k].level = i == 1 ? MediaCodecInfo.CodecProfileLevel.HEVCMainTierLevel41 : MediaCodecInfo.CodecProfileLevel.AVCLevel41; }
+        if (i >= 2) {
+            // VP9 and AV1: FFmpeg decodes them, through the laptop's GPU where its driver can
+            p = i == 2 ? new int[] { MediaCodecInfo.CodecProfileLevel.VP9Profile0, MediaCodecInfo.CodecProfileLevel.VP9Profile2 } : new int[] { MediaCodecInfo.CodecProfileLevel.AV1ProfileMain8 };
+            // level 5.1: 4K at 60 frames a second
+            int lv = i == 2 ? MediaCodecInfo.CodecProfileLevel.VP9Level51 : MediaCodecInfo.CodecProfileLevel.AV1Level51;
+            l = new MediaCodecInfo.CodecProfileLevel[p.length];
+            for (int k = 0; k < p.length; k++) { l[k] = new MediaCodecInfo.CodecProfileLevel(); l[k].profile = p[k]; l[k].level = lv; }
+        }
         int[] colors = { MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Planar };
         Map<String, Object> f = new HashMap<>(), c = new HashMap<>();
         f.put(MediaFormat.KEY_MIME, MIMES[i]);
         c.put(MediaFormat.KEY_MIME, MIMES[i]);
-        c.put("size-range", "16x16-1920x1920"); c.put("alignment", "2x2"); c.put("block-size", "16x16"); c.put("blocks-per-second-range", "1-489600"); c.put("block-count-range", "1-8192"); c.put("frame-rate-range", "1-120"); c.put("bitrate-range", "1-40000000");
+        boolean big = i >= 2;
+        c.put("size-range", big ? "16x16-3840x2160" : "16x16-1920x1920"); c.put("alignment", "2x2"); c.put("block-size", "16x16"); c.put("blocks-per-second-range", big ? "1-2073600" : "1-489600"); c.put("block-count-range", big ? "1-32768" : "1-8192"); c.put("frame-rate-range", big ? "1-60" : "1-120"); c.put("bitrate-range", big ? "1-120000000" : "1-40000000");
         c.put("max-concurrent-instances", "8"); c.put("feature-adaptive-playback", 0);
         return caps(l, colors, f, c);
     }

@@ -29,7 +29,7 @@ pub async fn run(sh: &mut Sh, a: &[String], name: &str, fd: &Fds) -> Option<i32>
             if a.len() < 3 { return Some(err("usage: setprop NAME VALUE\n".into()).await); }
             if let Some(c) = k.chars().find(|c| !c.is_ascii_alphanumeric() && !":@_.-".contains(*c)) { return Some(err(format!("setprop: invalid character '{c}' in name '{k}'\n")).await); }
             // (what this user may set on a phone)
-            if !["debug.", "log.", "persist.log.", "persist.debug."].iter().any(|p| k.starts_with(p)) { return Some(err(format!("setprop: failed to set property '{k}' to '{v}'\n")).await); }
+            if sh.uid != ROOT && !["debug.", "log.", "persist.log.", "persist.debug."].iter().any(|p| k.starts_with(p)) { return Some(err(format!("setprop: failed to set property '{k}' to '{v}'\n")).await); }
             cx.system(|vm| { crate::fw::os::set_prop(vm, k, v); crate::fw::os::keep_prop(vm, k, v); });
             0
         }
@@ -283,7 +283,7 @@ const KEYS: &str = "SOFT_LEFT=1 SOFT_RIGHT=2 HOME=3 BACK=4 CALL=5 ENDCALL=6 0=7 
 /// `run-as`: a shell in the name of an app, in its folder, if the app is under development
 pub async fn enter(sh: &Sh, p: &str) -> Result<Sh, String> {
     let cx = &sh.cx;
-    if sh.uid != SHELL { return Err("run-as: only 'shell' or 'root' users can run this program\n".into()); }
+    if sh.uid != SHELL && sh.uid != ROOT { return Err("run-as: only 'shell' or 'root' users can run this program\n".into()); }
     let Some(f) = apk(cx, p).await else { return Err(format!("run-as: unknown package: {p}\n")) };
     if !crate::robot::debuggable(cx.vm(), &f) { return Err(format!("run-as: package not debuggable: {p}\n")); }
     let mut s = sh.clone();

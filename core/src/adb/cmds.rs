@@ -218,7 +218,7 @@ fn groups(uid: u32) -> Vec<(u32, String)> {
 fn group(g: u32) -> String { match g { 1015 => "sdcard_rw".into(), g => user(g) } }
 /// What SELinux calls a user. With an app it is said for which version of Android that was made: Termux decides by it how it starts programs
 pub fn context(uid: u32, target: i32) -> String {
-    let u = match uid { SHELL => return "u:r:shell:s0".into(), 1000 => return "u:r:system_app:s0".into(), u => u.saturating_sub(10000) };
+    let u = match uid { ROOT => return "u:r:su:s0".into(), SHELL => return "u:r:shell:s0".into(), 1000 => return "u:r:system_app:s0".into(), u => u.saturating_sub(10000) };
     let own = format!("c{},c{},", u & 255, 256 + (u >> 8 & 255));
     let (kind, own) = match target { 1..=25 => ("_25", ""), 26 | 27 => ("_27", ""), 28 => ("_27", &own[..]), 29 => ("_29", &own[..]), _ => ("", &own[..]) };
     format!("u:r:untrusted_app{kind}:s0:{own}c512,c768")
@@ -238,8 +238,8 @@ fn owner(p: &str) -> (u32, u32) {
     if ["/data/data", "/data/user/0", "/data/user_de/0"].iter().any(|d| under(d)) { (10085, 10085) } else if p == "/sdcard" || under("/sdcard") || under("/storage") { (ROOT, 1015) } else if p == "/data/local" || under("/data/local") { (SHELL, SHELL) } else if p == "/data" || under("/data") { (1000, 1000) } else { (ROOT, ROOT) }
 }
 const BUILTIN: [&str; 26] = [":", ".", "source", "true", "false", "cd", "pwd", "echo", "printf", "test", "[", "[[", "export", "unset", "set", "shift", "exit", "return", "break", "continue", "read", "exec", "eval", "type", "command", "local"];
-const PROGRAMS: [&str; 100] = ["am", "appops", "awk", "base64", "basename", "bugreport", "cal", "cat", "chcon", "chmod", "chown", "chgrp", "clear", "cmd", "cmp", "content", "cp", "cut", "date", "dd", "df", "dirname", "dmesg", "du", "dumpsys", "env", "expr", "file", "find", "free", "getenforce", "getprop", "grep", "egrep", "fgrep", "groups", "head", "hostname", "id", "ime", "input", "kill", "killall", "ln", "logcat", "log", "ls", "md5sum", "mkdir", "mktemp", "monkey", "more", "mount", "mv", "netstat", "nl", "nohup", "pgrep", "pidof", "pkill", "pm", "printenv", "ps", "readlink", "realpath", "reboot", "restorecon", "rev", "rm", "rmdir", "run-as", "screencap", "sed", "seq", "service", "setenforce", "setprop", "settings", "sh", "sha1sum", "sha256sum", "sleep", "sort", "stat", "svc", "sync", "tac", "tail", "tee", "time", "timeout", "top", "touch", "toybox", "tr", "uiautomator", "uname", "uniq", "uptime", "wc"];
-const MORE: [&str; 17] = ["game", "gl", "cores", "web", "rotate", "which", "whoami", "wm", "xargs", "xxd", "yes", "start", "stop", "umask", "fps", "rate", "help"];
+const PROGRAMS: [&str; 101] = ["am", "appops", "awk", "base64", "basename", "bugreport", "cal", "cat", "chcon", "chmod", "chown", "chgrp", "clear", "cmd", "cmp", "content", "cp", "cut", "date", "dd", "df", "dirname", "dmesg", "du", "dumpsys", "env", "expr", "file", "find", "free", "getenforce", "getprop", "grep", "egrep", "fgrep", "groups", "head", "hostname", "id", "ime", "input", "kill", "killall", "ln", "logcat", "log", "ls", "md5sum", "mkdir", "mktemp", "monkey", "more", "mount", "mv", "netstat", "nl", "nohup", "pgrep", "pidof", "pkill", "pm", "printenv", "ps", "readlink", "realpath", "reboot", "restorecon", "rev", "rm", "rmdir", "run-as", "screencap", "sed", "seq", "service", "setenforce", "setprop", "settings", "sh", "sha1sum", "sha256sum", "sleep", "sort", "stat", "su", "svc", "sync", "tac", "tail", "tee", "time", "timeout", "top", "touch", "toybox", "tr", "uiautomator", "uname", "uniq", "uptime", "wc"];
+const MORE: [&str; 20] = ["game", "gl", "cores", "web", "rotate", "which", "whoami", "wm", "xargs", "xxd", "yes", "start", "stop", "umask", "fps", "rate", "help", "busybox", "daemonsu", "supersu"];
 pub fn find(cx: &Cx, n: &str) -> Option<String> { if cx.app() && exec::hidden(n) { None } else if PROGRAMS.contains(&n) || MORE.contains(&n) && n != "umask" { Some(format!("/system/bin/{n}")) } else { None } }
 /// Every program that can be started by its name
 pub fn names() -> impl Iterator<Item = &'static str> { PROGRAMS.iter().chain(MORE.iter()).copied() }
@@ -255,10 +255,10 @@ pub async fn run(sh: &mut Sh, a: Vec<String>, fd: Fds) -> i32 {
     let cx = &cx;
     let full = a[0].clone();
     let name = full.rsplit('/').next().unwrap_or("").to_string();
-    let known = if full.contains('/') { file(cx, &name) && ["/system/bin/", "/system/xbin/", "/bin/", "/vendor/bin/"].iter().any(|d| full == format!("{d}{name}")) } else { true };
+    let known = if full.contains('/') { file(cx, &name) && ["/system/bin/", "/system/xbin/", "/sbin/", "/su/bin/", "/data/local/", "/data/local/bin/", "/data/local/xbin/", "/data/local/su/", "/system/bin/failsafe/", "/system/sd/xbin/", "/vendor/bin/", "/product/bin/", "/system_ext/bin/", "/bin/"].iter().any(|d| full == format!("{d}{name}")) } else { true };
     let say = async |s: String| { fd.o.write(cx, s.as_bytes()).await; 0 };
     let err = async |s: String| { fd.e.write(cx, format!("{name}: {s}\n").as_bytes()).await; 1 };
-    if cx.app() { if let Some((c, s)) = exec::refused(&name, &a) { fd.e.write(cx, s.as_bytes()).await; return c; } }
+    if cx.app() && sh.uid != ROOT { if let Some((c, s)) = exec::refused(&name, &a) { fd.e.write(cx, s.as_bytes()).await; return c; } }
     let mut w = W::new(cx, &fd.o);
     // files that were named, or standard input
     let open = |sh: &Sh, f: &str| -> Result<Io, i32> { if f == "-" { return Ok(fd.i.clone()); } let p = sh.path(f); if dir(cx, &p) { return Err(21); } File::open(cx, &p, 0, 0).map(|f| Io::File(Rc::new(f), Default::default(), false)) };
@@ -346,6 +346,26 @@ pub async fn run(sh: &mut Sh, a: Vec<String>, fd: Fds) -> i32 {
             let mut r = 0;
             for x in v { if name != "which" && BUILTIN.contains(&x.as_str()) { say(if name == "type" { format!("{x} is a shell builtin\n") } else { format!("{x}\n") }).await; } else if let Some(p) = find(cx, x) { say(if name == "type" { format!("{x} is {p}\n") } else { format!("{p}\n") }).await; } else { r = 1; if name == "type" { say(format!("{x} not found\n")).await; r = 127; } } }
             r
+        }
+        "su" | "daemonsu" | "supersu" => {
+            // Tinydroid has no Superuser app: whatever asks for root gets it
+            let mut i = 1;
+            let mut cmd: Option<String> = None;
+            while let Some(x) = a.get(i) {
+                match x.as_str() {
+                    "-c" | "--command" => match a.get(i + 1) { Some(v) => { cmd = Some(v.clone()); i += 2; break; } None => return err(format!("{x}: option requires an argument")).await },
+                    "-s" | "--shell" => { if a.get(i + 1).is_none() { return err(format!("{x}: option requires an argument")).await; } i += 2; }
+                    "--" => { i += 1; break; }
+                    x if x.starts_with('-') && x.len() > 1 => { i += 1; }
+                    x if !x.is_empty() && x.chars().all(|c| c.is_ascii_digit()) => { i += 1; }
+                    _ => break,
+                }
+            }
+            let mut s = sh.clone();
+            s.turn(ROOT);
+            if let Some(c) = cmd { let r = s.eval(&c, fd).await; s.over.unwrap_or(r) }
+            else if i < a.len() { s.call(a[i..].to_vec(), fd).await }
+            else { super::sh::program(&mut s, fd).await }
         }
         "sh" => {
             let mut s = sh.clone();

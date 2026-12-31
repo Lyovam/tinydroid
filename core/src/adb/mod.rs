@@ -30,9 +30,9 @@ pub const SHELL: u32 = 2000;
 pub const HELP: &str = "help";
 /// What the virtual machine keeps for us while ADB is on.
 #[derive(Default)]
-pub struct Side { pub log: log::Ring, pub said: Vec<(u32, i32, String, String)>, /* what apps have started */ pub jobs: Vec<exec::Proc> }
+pub struct Side { pub log: log::Ring, pub said: Vec<(u32, i32, String, String)>, /* what apps have started */ pub jobs: Vec<exec::Proc>, /* `adb root`: new shells belong to root, and not to the shell */ pub root: bool }
 
-pub struct Shared { m: Cell<*mut Machine>, vm: Cell<*mut Vm>, /* questions to Java that the process of an app has, else None */ own: RefCell<Option<VecDeque<String>>>, /* nobody waits for the job who could ask Java for it */ loose: Cell<bool>, moved: Cell<bool>, wake: Cell<u64>, shut: RefCell<Vec<i32>>, /* its number, and whose child it is */ pid: Cell<(u32, u32)>, /* signals that its programs hold back, and those that they do not hear */ mask: Cell<(u64, u64)>, next: Cell<u32>, leaving: Cell<bool>, /* a job that the process of an app has, but not in its own name: UiAutomation speaks for the shell */ shell: Cell<bool>, /* the job at hand goes on in the next process, with these words */ follow: RefCell<Option<Vec<String>>>, /* bytes that went where nobody waits, since the last turn */ lot: Cell<usize>, /* the terminal of a job that native code has started, the group that it belongs to there, and a signal for its program */ tty: RefCell<Option<Rc<crate::pty::Pty>>>, group: Cell<u32>, sig: Cell<u8>, /* how many programs of it have the terminal */ busy: Cell<u32>, /* it is one program and nothing else, which hears signals itself: those on their way to it, and those that it has been sent */ real: Cell<bool>, hits: Cell<u64>, sent: Cell<u64>, /* what its program has open beyond the first three: which one and what it is (Program::more), and where it leads */ more: RefCell<Vec<(String, sh::Io)>> }
+pub struct Shared { m: Cell<*mut Machine>, vm: Cell<*mut Vm>, /* questions to Java that the process of an app has, else None */ own: RefCell<Option<VecDeque<String>>>, /* nobody waits for the job who could ask Java for it */ loose: Cell<bool>, moved: Cell<bool>, wake: Cell<u64>, shut: RefCell<Vec<i32>>, /* its number, and whose child it is */ pid: Cell<(u32, u32)>, /* signals that its programs hold back, and those that they do not hear */ mask: Cell<(u64, u64)>, next: Cell<u32>, leaving: Cell<bool>, /* a job that the process of an app has, but not in its own name: UiAutomation speaks for the shell */ shell: Cell<bool>, /* the job at hand belongs to root: a program that it starts is root's, too */ root: Cell<bool>, /* the job at hand goes on in the next process, with these words */ follow: RefCell<Option<Vec<String>>>, /* bytes that went where nobody waits, since the last turn */ lot: Cell<usize>, /* the terminal of a job that native code has started, the group that it belongs to there, and a signal for its program */ tty: RefCell<Option<Rc<crate::pty::Pty>>>, group: Cell<u32>, sig: Cell<u8>, /* how many programs of it have the terminal */ busy: Cell<u32>, /* it is one program and nothing else, which hears signals itself: those on their way to it, and those that it has been sent */ real: Cell<bool>, hits: Cell<u64>, sent: Cell<u64>, /* what its program has open beyond the first three: which one and what it is (Program::more), and where it leads */ more: RefCell<Vec<(String, sh::Io)>> }
 #[derive(Clone)]
 pub struct Cx(Rc<Shared>);
 #[allow(clippy::mut_from_ref)]
@@ -42,8 +42,8 @@ impl Cx {
     pub fn vm(&self) -> &mut Vm { let v = self.0.vm.get(); if v.is_null() { &mut self.m().vm } else { unsafe { &mut *v } } }
     /// Does an app run this, and not somebody at the other end of adb?
     pub fn app(&self) -> bool { self.0.own.borrow().is_some() && !self.0.shell.get() }
-    /// Whom a new shell belongs to: the app that starts it, or adb
-    pub fn uid(&self) -> u32 { if self.app() { self.vm().ext.uid() } else { SHELL } }
+    /// Whom a new shell belongs to: the app that starts it, or adb (root, once `adb root` was said)
+    pub fn uid(&self) -> u32 { if self.app() { self.vm().ext.uid() } else if self.vm().ext.adb.as_ref().is_some_and(|s| s.root) { ROOT } else { SHELL } }
     /// This is done by the system and not by whoever has the shell: files that are closed to him are open for it.
     pub fn system<T>(&self, f: impl FnOnce(&mut Vm) -> T) -> T { let w = self.vm().ext.files.watch.clone(); let was = w.shell.replace(false); let r = f(self.vm()); w.shell.set(was); r }
     /// `run-as`: all of this is done in the name of an app.
@@ -166,7 +166,7 @@ pub struct Conn { cx: Cx, pub out: Vec<u8>, head: Vec<u8>, left: usize, cmd: (u3
 
 impl Conn {
     pub fn new() -> Conn {
-        let s = Shared { m: Cell::new(std::ptr::null_mut()), vm: Cell::new(std::ptr::null_mut()), own: Default::default(), loose: Default::default(), moved: Cell::new(false), wake: Cell::new(u64::MAX), shut: Default::default(), pid: Default::default(), mask: Default::default(), next: Cell::new(0), leaving: Cell::new(false), shell: Cell::new(false), follow: Default::default(), lot: Cell::new(0), tty: Default::default(), group: Cell::new(4321), sig: Default::default(), busy: Default::default(), real: Default::default(), hits: Default::default(), sent: Default::default(), more: Default::default() };
+        let s = Shared { m: Cell::new(std::ptr::null_mut()), vm: Cell::new(std::ptr::null_mut()), own: Default::default(), loose: Default::default(), moved: Cell::new(false), wake: Cell::new(u64::MAX), shut: Default::default(), pid: Default::default(), mask: Default::default(), next: Cell::new(0), leaving: Cell::new(false), shell: Cell::new(false), root: Cell::new(false), follow: Default::default(), lot: Cell::new(0), tty: Default::default(), group: Cell::new(4321), sig: Default::default(), busy: Default::default(), real: Default::default(), hits: Default::default(), sent: Default::default(), more: Default::default() };
         Conn { cx: Cx(Rc::new(s)), out: vec![], head: vec![], left: 0, cmd: (0, 0, 0), body: vec![], up: false, ver: VERSION, max: 4096, streams: vec![], last: 0, later: vec![], rev: vec![], dead: false }
     }
     /// A connection that another process has made. `s` comes from `state`.
@@ -403,8 +403,16 @@ fn service(cx: &Cx, name: &str, rx: Rc<Pipe>, tx: Rc<Pipe>) -> Option<Job> {
         "abb_exec" => { let w = std::iter::once("cmd").chain(v.split('\0')).map(String::from).collect(); Some(Box::pin(async move { let o = sh::Io::Pipe(tx); cmds::run(&mut sh::Sh::new(c), w, sh::Fds { i: sh::Io::Pipe(rx), o: o.clone(), e: o }).await; })) }
         "sync" => Some(Box::pin(async move { sync::serve(c, rx, tx).await })),
         "reboot" => { cx.vm().ext.fw.cmds.push("home".into()); just(cx, tx, "") }
-        "root" => just(cx, tx, "adbd cannot run as root in production builds\n"),
-        "unroot" => just(cx, tx, "adbd not running as root\n"),
+        "root" => {
+            let s = cx.vm().ext.adb.get_or_insert_with(Default::default);
+            let was = std::mem::replace(&mut s.root, true);
+            just(cx, tx, if was { "adbd is already running as root\n" } else { "restarting adbd as root\n" })
+        }
+        "unroot" => {
+            let s = cx.vm().ext.adb.get_or_insert_with(Default::default);
+            let was = std::mem::replace(&mut s.root, false);
+            just(cx, tx, if was { "restarting adbd as non root\n" } else { "adbd not running as root\n" })
+        }
         "remount" => just(cx, tx, "the system image of Tinydroid is read-only\n"),
         "disable-verity" | "enable-verity" => just(cx, tx, "there is no verity in Tinydroid\n"),
         "tcpip" | "usb" => just(cx, tx, "Tinydroid listens on this computer only\n"),

@@ -59,7 +59,7 @@ fn there(cx: &Cx, prog: &str, cwd: &str) -> Result<(), i32> {
     let n = prog.rsplit('/').next().unwrap_or("");
     let known = !hidden(n) && cmds::file(cx, n);
     if !prog.contains('/') { return if known { Ok(()) } else { Err(2) }; }
-    if known && ["/system/bin/", "/vendor/bin/", "/bin/"].iter().any(|d| prog.strip_prefix(d) == Some(n)) { return Ok(()); }
+    if known && ["/system/bin/", "/system/xbin/", "/sbin/", "/su/bin/", "/data/local/", "/data/local/bin/", "/data/local/xbin/", "/data/local/su/", "/system/bin/failsafe/", "/system/sd/xbin/", "/vendor/bin/", "/product/bin/", "/system_ext/bin/", "/bin/"].iter().any(|d| prog.strip_prefix(d) == Some(n)) { return Ok(()); }
     let p = crate::vfs::norm(&if prog.starts_with('/') { prog.into() } else { format!("{cwd}/{prog}") });
     cmds::stat(cx, &p, true)?;
     // scripts are read by the shell, programs get a process of their own
@@ -294,7 +294,7 @@ async fn serve(cx: Cx, path: String, cwd: String, args: Vec<String>, env: Vec<St
     let dirs: Vec<String> = env.iter().filter_map(|e| e.strip_prefix("LD_LIBRARY_PATH=")).flat_map(|v| v.split(':')).chain(path.rsplit_once('/').map(|x| x.0)).filter(|d| !d.is_empty()).map(|d| d.to_string()).collect();
     let (names, libs) = (f.fs.names(), f.archives());
     cx.system(|vm| vm.ext.files.unpack_for(&path, &dirs));
-    let who = if cx.app() { String::new() } else { cx.vm().ext.files.watch.user.borrow().clone().unwrap_or("shell".into()) };
+    let who = if cx.0.root.get() { "root".into() } else if cx.app() { String::new() } else { cx.vm().ext.files.watch.user.borrow().clone().unwrap_or("shell".into()) };
     // a terminal in front of it: which of the three lead there
     let t = cx.0.tty.borrow().clone();
     let on = t.as_ref().map_or(0, |t| { let to = |o: &Io| matches!(o, Io::Tty(q) if Rc::ptr_eq(q, &t.out)) as u8; matches!(&fd.i, Io::Keys(p) if Rc::ptr_eq(p, t)) as u8 | to(&fd.o) << 1 | to(&fd.e) << 2 });

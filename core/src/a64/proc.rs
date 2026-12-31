@@ -989,13 +989,17 @@ pub fn list(vm: &mut Vm, p: &str) -> Result<Vec<String>, i32> {
     let q = own(vm, &norm(p));
     if made(&q) { return match folder(vm, &q) { Some(v) => Ok(v), None => stat_path(vm, &q, true).and(Err(20)) }; }
     let mut v = vm.ext.files.list(p)?;
-    if q == "/system/bin" { for n in crate::adb::cmds::tools() { if !v.iter().any(|x| x == n) { v.push(n.into()); } } }
+    if q == "/system/bin" || q == "/system/xbin" { for n in crate::adb::cmds::tools() { if !v.iter().any(|x| x == n) { v.push(n.into()); } } }
     Ok(v)
 }
 /// The programs of the system are words of the shell. There is a file for whoever looks at one before he starts it: on a phone, too, it is the same for nearly all of them.
 const TOOLS: &str = "/system/bin/toybox";
+/// Directories in which a program of the system may be found by name, even when the storage has no such file.
+const BIN_DIRS: [&str; 13] = ["/system/bin", "/system/xbin", "/sbin", "/su/bin", "/data/local", "/data/local/bin", "/data/local/xbin", "/data/local/su", "/system/bin/failsafe", "/system/sd/xbin", "/vendor/bin", "/product/bin", "/system_ext/bin"];
 fn tool(vm: &mut Vm, p: &str) -> bool {
-    if !p.strip_prefix("/system/bin/").is_some_and(|n| crate::adb::cmds::tools().any(|x| x == n)) { return false; }
+    let (dir, name) = match p.rsplit_once('/') { Some(x) => x, None => return false };
+    if !BIN_DIRS.contains(&dir) { return false; }
+    if !crate::adb::cmds::tools().any(|x| x == name) { return false; }
     vm.ext.files.synth.entry(TOOLS.into()).or_insert_with(|| std::rc::Rc::new(exe(&[])));
     true
 }
@@ -1043,7 +1047,8 @@ pub fn stat_path(vm: &mut Vm, path: &str, follow: bool) -> Result<Stat, i32> {
         return proc_file(vm, &p).map(|_| Stat { mode: S_REG | 0o444, size: 0, mtime: 0, ino, nlink: 1 }).ok_or(2);
     }
     hosts(vm, path);
-    if tool(vm, path) { return vm.ext.files.stat(TOOLS, follow).map(|s| Stat { mode: S_REG | 0o755, ..s }); }
+    if BIN_DIRS.contains(&path) { return Ok(Stat { mode: S_DIR | 0o755, size: 0, mtime: 0, ino: path.bytes().fold(1u64 << 48, |h, c| h.wrapping_mul(31).wrapping_add(c as u64) & 0xffff_ffff | 1 << 48), nlink: 2 }); }
+    if tool(vm, path) { let mode = if path.rsplit('/').next() == Some("su") { 0o4755 } else { 0o755 }; return vm.ext.files.stat(TOOLS, follow).map(|s| Stat { mode: S_REG | mode, ..s }); }
     vm.ext.files.stat(path, follow)
 }
 /// `access`: may an app read (4) or write (2) there? It owns its files. Everything can be run (1): nobody here looks at that right.

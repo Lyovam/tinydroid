@@ -4,6 +4,7 @@ use super::audio::{Pcm, Voice};
 use super::os::{wake_looper, Cb};
 use crate::heap::Ref;
 use crate::natives::io::fd_int;
+use crate::ffaud::FfAudio;
 use crate::sound::*;
 use crate::vm::*;
 use std::rc::Rc;
@@ -64,16 +65,20 @@ impl Tune {
 }
 /// A decoder for packets that somebody else has found: what MediaCodec is for sound
 struct Packets { d: Kind, out: Vec<i16>, rate: u32, ch: u32 }
-enum Kind { Raw, Mp3(Option<mp3::Mp3>), Vorbis(vorbis::Vorbis), Flac(flac::Flac), Opus(Box<opus::Opus>), Aac(Option<super::media::Aac>) }
+enum Kind { Raw, Mp3(Option<mp3::Mp3>), Vorbis(vorbis::Vorbis), Flac(flac::Flac), Opus(Box<opus::Opus>), Aac(Option<super::media::Aac>), Ff(FfAudio) }
 impl Packets {
     fn new(mime: &str, rate: u32, ch: u32, a: &[u8], b: &[u8]) -> Option<Packets> {
         let d = match mime {
             "audio/raw" => Kind::Raw,
             "audio/mpeg" => Kind::Mp3(None),
             "audio/vorbis" => Kind::Vorbis(vorbis::Vorbis::new(a, b)?),
-            "audio/opus" => Kind::Opus(Box::new(if a.is_empty() { opus::Opus::plain(ch as usize) } else { opus::Opus::new(a)? })),
             "audio/flac" => Kind::Flac(flac::Flac::new(a)?),
-            "audio/mp4a-latm" => Kind::Aac(if a.is_empty() { None } else { Some(super::media::Aac::new(a)?) }),
+            // FFmpeg decodes these; a stream without its setup data goes through the old ones
+            "audio/opus" => Kind::Ff(FfAudio::new(0, a)?),
+            "audio/ac3" => Kind::Ff(FfAudio::new(2, a)?),
+            "audio/eac3" => Kind::Ff(FfAudio::new(3, a)?),
+            "audio/vnd.dts" | "audio/vnd.dts.hd" => Kind::Ff(FfAudio::new(4, a)?),
+            "audio/mp4a-latm" => match if a.is_empty() { None } else { FfAudio::new(1, a) } { Some(f) => Kind::Ff(f), None => Kind::Aac(if a.is_empty() { None } else { Some(super::media::Aac::new(a)?) }) },
             _ => return None,
         };
         Some(Packets { d, out: vec![], rate, ch })
@@ -92,6 +97,7 @@ impl Packets {
                 o.ahead -= k / self.ch as u64;
             }
             Kind::Flac(f) => { while let Some(n) = f.frame(p, &mut self.out) { p = &p[n..]; } (self.rate, self.ch) = (f.info().rate, f.info().ch); }
+            Kind::Ff(d) => { d.push(p); d.take(&mut self.out); if d.ch() > 0 { self.rate = d.rate(); self.ch = d.ch(); } }
             // Android has a number behind each packet
             Kind::Vorbis(v) => { v.block(&p[..p.len().saturating_sub(4)], &mut self.out); (self.rate, self.ch) = (v.info().rate, v.info().ch); }
             Kind::Aac(d) => {
@@ -110,7 +116,7 @@ impl Packets {
             }
         }
     }
-    fn reset(&mut self) { self.out.clear(); match &mut self.d { Kind::Raw | Kind::Flac(_) => {} Kind::Opus(o) => o.reset(), Kind::Mp3(m) => { if let Some(m) = m { m.reset(); } } Kind::Vorbis(v) => v.reset(), Kind::Aac(d) => { if let Some(d) = d { d.reset(); } } } }
+    fn reset(&mut self) { self.out.clear(); match &mut self.d { Kind::Raw | Kind::Flac(_) => {} Kind::Opus(o) => o.reset(), Kind::Mp3(m) => { if let Some(m) = m { m.reset(); } } Kind::Vorbis(v) => v.reset(), Kind::Aac(d) => { if let Some(d) = d { d.reset(); } } Kind::Ff(d) => d.reset() } }
 }
 fn aac(d: &mut super::media::Aac, p: &[u8], out: &mut Vec<i16>) { let n = out.len(); out.resize(n + 4096, 0); let k = d.decode(p, &mut out[n..]); out.truncate(n + k); }
 fn packets(h: i64) -> &'static mut Packets { unsafe { &mut *(h as usize as *mut Packets) } }

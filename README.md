@@ -70,7 +70,7 @@ Tinydroid is made for trying and developing apps, so it cannot be used to run a 
 
 - A computer runs one Tinydroid. Starting it again shows the window that is already open.
 - `adb` and scripts can tap, type and read the views only in apps that you are developing (debuggable ones).
-- It has no replacement for Google's services, no root, and says honestly that it is Tinydroid. Apps that insist on a certified phone will not run.
+- It has no replacement for Google's services, and says honestly that it is Tinydroid. Apps that insist on a certified phone will not run.
 
 ## What works
 

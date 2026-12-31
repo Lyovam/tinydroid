@@ -931,6 +931,9 @@ Game mode: off
 Rotate screen
 旋转屏幕
 
+Tinydroid home screen
+Tinydroid 主屏幕
+
 # (in the title of the window)
 game mode
 游戏模式

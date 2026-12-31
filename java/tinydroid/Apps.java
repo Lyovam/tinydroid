@@ -73,7 +73,7 @@ public final class Apps {
             a.file = f.getPath(); a.pkg = s[1]; a.label = s[2]; a.main = s[3]; a.version = s[4]; a.tv = s[6]; a.pick();
             String[] n = s[5].split(" ");
             a.code = Integer.parseInt(n[0]); a.target = Integer.parseInt(n[1]); a.icon = Integer.parseInt(n[2]); a.theme = Integer.parseInt(n[3]); a.home = n[4].equals("1");
-            a.size = size; a.time = f.lastModified(); a.system = a.file.startsWith("/system/"); a.named = a.system || n.length > 5 && n[5].equals(tongues());
+            a.size = size; a.time = f.lastModified(); a.system = a.file.startsWith("/system/");             a.named = a.system || n.length > 5 && n[5].equals(tongues());
             return a;
         } catch (Exception e) { return null; }
     }

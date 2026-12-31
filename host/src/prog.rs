@@ -228,7 +228,7 @@ pub fn be(m: impl FnOnce(&[String]) -> Result<tinydroid_core::machine::Machine, 
     for n in p.names.chunks(2) { m.vm.ext.files.fs.name(&n[0], &n[1]); }
     for l in p.libs.chunks(2) { tinydroid_core::fw::os::show(&mut m.vm, &l[0], &l[1]); }
     // it sees what a program of that user sees
-    if !p.who.is_empty() { let w = &m.vm.ext.files.watch; w.shell.set(true); if p.who == "shell" { m.vm.ext.app_uid = tinydroid_core::adb::SHELL as _; } else { *w.user.borrow_mut() = Some(p.who.clone()); } }
+    if p.who == "root" { let w = &m.vm.ext.files.watch; w.shell.set(true); w.root.set(true); } else if !p.who.is_empty() { let w = &m.vm.ext.files.watch; w.shell.set(true); if p.who == "shell" { m.vm.ext.app_uid = tinydroid_core::adb::SHELL as _; } else { *w.user.borrow_mut() = Some(p.who.clone()); } }
     // servers of the device are there for all of its processes. (Who takes any free port gets another one here than in the app)
     let mut kin = tinydroid_core::adb::kin::Kin::default();
     m.vm.ext.files.port = (p.me[0] % 28_000) as u16;

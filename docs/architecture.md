@@ -371,7 +371,7 @@ On Windows `TINYDROID_BROWSER=edge` takes WebView2 instead (`host/src/win/web.rs
 
 The protocol of adb, the shell and its hundred or so commands are in `core/src/adb/`, as futures that go on after every slice of the device, without processes and threads. The console (`--console`) is the same shell without the protocol. When the app changes, the next process inherits the socket, so `adb` stays connected. Its streams end with the old process, but for those that name a command which the next one goes on with (`Cx::follow`): `logcat`, if it is the last command and nothing in the device filters it, `am instrument -w`, `am start -W` and `monkey`. The log itself begins anew with each process.
 
-It is the shell of a phone that somebody has bought: no root, and `run-as` only for debuggable apps.
+It is the shell of a phone: root after `su` or `adb root`, and `run-as` only for debuggable apps.
 
 ## What is fixed in the source
 
@@ -380,7 +380,7 @@ Tinydroid is for one person at a window and for developing apps. Some limits bel
 - One device per computer (`host/src/one.rs`). A second start brings the first one to the front or ends with a message, whichever user, folder or copy of the program it comes from.
 - What a program does to an app (taps, keys, text, a random monkey, reading its views) works only while the app in front is debuggable or belongs to Tinydroid (`core/src/robot.rs`). This holds for adb and for scripts in the same way.
 - Keys that stand for fingers (`core/src/keymap.rs`) do so for the keyboard of whoever sits at the window. One press is one finger, and nothing there repeats or waits. What a program sends does not come through there.
-- No root, and no data of other apps through adb, unless they are debuggable.
+- No data of other apps through adb, unless the shell is root (`adb root`, `su`) or the app is debuggable.
 - The device says what it is. It does not take the name of another phone, it does not claim that a store installed an app, and it reports no check as passed that was not made.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) says why changes to these are not accepted.

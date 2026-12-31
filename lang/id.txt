@@ -931,6 +931,9 @@ Mode game mati
 Rotate screen
 Putar layar
 
+Tinydroid home screen
+Layar utama Tinydroid
+
 # (in the title of the window)
 game mode
 mode game

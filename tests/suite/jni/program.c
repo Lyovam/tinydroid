@@ -128,7 +128,7 @@ static int split(char *me, char **e) {
     // what no disk has: folders with something in them. A program knows its own name
     char home[200]; OK(getcwd(home, 200) && chdir("/proc/self") == 0 && access("status", 0) == 0 && chdir("/dev") == 0 && access("null", 0) == 0 && access("nothing", 0) == -1 && fchdir(here = open("/sys/devices/system/cpu", 0)) == 0 && access("cpu0/cpufreq/scaling_max_freq", 4) == 0); close(here); chdir(home);
     int own = 0, files = 0; void *dir = opendir("/proc"); struct { long ino, off; unsigned short len; unsigned char type; char name[256]; } *f; OK(dir); snprintf(b, 300, "%d", getpid()); while ((f = readdir(dir))) { files++; own += f->type == 4 && !strcmp(f->name, b); } closedir(dir); OK(own == 1 && files > 10);
-    here = open("/proc/self/cmdline", 0); n = read(here, b, 299); close(here); OK(n > 6 && !strcmp(b, me) && !strcmp(b + strlen(b) + 1, "belah")); OK(access("/system/bin/sh", 1) == 0 && access("/system/bin/su", 0) == -1); here = open("/system/bin/ls", 0); OK(read(here, b, 4) == 4 && b[1] == 'E'); close(here); OK(access("/system/etc/hosts", 4) == 0); here = open("/system/etc/hosts", 0); OK(read(here, b, 9) == 9 && b[8] == '1'); close(here);
+    here = open("/proc/self/cmdline", 0); n = read(here, b, 299); close(here); OK(n > 6 && !strcmp(b, me) && !strcmp(b + strlen(b) + 1, "belah")); OK(access("/system/bin/sh", 1) == 0 && access("/system/bin/su", 0) == 0 && access("/system/xbin/su", 0) == 0); here = open("/system/bin/ls", 0); OK(read(here, b, 4) == 4 && b[1] == 'E'); close(here); OK(access("/system/etc/hosts", 4) == 0); here = open("/system/etc/hosts", 0); OK(read(here, b, 9) == 9 && b[8] == '1'); close(here);
     // and in the end it becomes another one
     execve(w[0], w, e); return 97;
 }

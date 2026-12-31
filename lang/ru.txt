@@ -1,0 +1,1107 @@
+# Russian
+#
+# Every text stands here in English first, and below it in this language.
+#
+# {0} and {1} are places for a name or a number. They may stand in any order. {0|file|files} is the word that goes with the number {0}: the first one with 1,
+# the last one with all others.
+
+# ---- Used in many places ----
+
+Cancel
+Отмена
+
+OK
+ОК
+
+Done
+Готово
+
+Close
+Закрыть
+
+Open
+Открыть
+
+Allow
+Разрешить
+
+Don't allow
+Не разрешать
+
+Install
+Установить
+
+Installing
+Установка
+
+Uninstall
+Удалить
+
+Delete
+Удалить
+
+This can't be undone.
+Это нельзя отменить.
+
+Share
+Поделиться
+
+Open with
+Открыть с помощью
+
+Open APK
+Открыть APK
+
+Settings
+Настройки
+
+Files
+Файлы
+
+plurals
+*1 -*11 | *2 *3 *4 -*12 -*13 -*14
+
+{0} {0|file|files}
+{0} {0|файл|файла|файлов}
+
+The file can't be read.
+Файл не удаётся прочитать.
+
+Storage
+Хранилище
+
+The storage may be full.
+Возможно, хранилище заполнено.
+
+Apps
+Приложения
+
+RAM of the whole system, limit {0} MB
+ОЗУ всей системы, лимит {0} МБ
+
+Clear data
+Очистить данные
+
+Cleared the data of {0}
+Данные {0} очищены
+
+This APK can't be read
+Этот APK не удаётся прочитать
+
+# ---- Settings ----
+
+Automatic
+Автоматически
+
+On
+Вкл.
+
+Off
+Выкл.
+
+Applies from the next app you open.
+Действует со следующего открытого приложения.
+
+Frames per second (FPS)
+Кадры в секунду (FPS)
+
+Dynamic
+Динамически
+
+Only draws when something has changed, in step with the monitor (about 60). Uses the least power.
+Рисует только при изменениях, в такт монитору (около 60). Расходует меньше всего энергии.
+
+Less smooth, easiest on the CPU.
+Менее плавно, самая низкая нагрузка на процессор.
+
+Right for most monitors.
+Подходит для большинства мониторов.
+
+For monitors with 90 Hz or more.
+Для мониторов с частотой 90 Гц и выше.
+
+For monitors with 120 Hz or more. Uses the most power.
+Для мониторов с частотой 120 Гц и выше. Расходует больше всего энергии.
+
+This is how movement looks with the choice above. If an app can't keep up with it, the number is divided evenly, such as 120 to 60, so that nothing stutters. Games are not divided: every frame is shown as soon as it is ready, and Unity games that usually stop at 60 go up to 90 or 120, too. If a game runs too fast, choose 60.
+Так выглядит движение при выбранном значении. Если приложение не успевает, число делится нацело, например 120 на 60, чтобы не было рывков. В играх число не делится: каждый кадр показывается сразу, как готов, а игры на Unity, которые обычно ограничены 60, тоже доходят до 90 или 120. Если игра идёт слишком быстро, выберите 60.
+
+Game mode
+Игровой режим
+
+Turns on by itself when a game is opened.
+Включается сам при открытии игры.
+
+For all apps, not only games.
+Для всех приложений, а не только игр.
+
+Games use as little RAM as other apps.
+Игры расходуют столько же ОЗУ, сколько обычные приложения.
+
+In game mode RAM has no limit, and there are 60 frames per second unless something else is chosen above. All of this ends when the game is closed.
+В игровом режиме у ОЗУ нет лимита и 60 кадров в секунду, если выше не выбрано другое. Всё это заканчивается при закрытии игры.
+
+Processor
+Процессор
+
+Several cores at once
+Несколько ядер одновременно
+
+Apps that have a lot to compute use up to four cores and are done sooner. Turn this off if an app has problems with it. Applies from the next app you open.
+Приложения с большими вычислениями используют до четырёх ядер и работают быстрее. Отключите, если у приложения с этим проблемы. Действует со следующего открытого приложения.
+
+Game graphics (OpenGL)
+Графика игр (OpenGL)
+
+Graphics card
+Видеокарта
+
+The graphics card for games, the processor for other apps.
+Видеокарта для игр, процессор для остальных приложений.
+
+For all apps. The driver alone can use hundreds of MB of RAM.
+Для всех приложений. Один только драйвер может использовать сотни МБ ОЗУ.
+
+Uses the least RAM. Choose this if a game looks wrong.
+Расходует меньше всего ОЗУ. Выберите, если игра выглядит неправильно.
+
+Straight to the window
+Сразу в окно
+
+What the graphics card draws is shown without being copied first, which is faster. Turn this off if a game stays blank or flickers.
+То, что рисует видеокарта, показывается без копирования — так быстрее. Отключите, если игра остаётся пустой или мерцает.
+
+Web pages
+Веб-страницы
+
+Chrome or Chromium of this computer runs without a window, and only while a web page can be seen in an app.
+Chrome или Chromium этого компьютера работает без окна и только пока в приложении видна веб-страница.
+
+Hidden ones, too
+В том числе скрытые
+
+Also for apps that load pages in the background. Uses more RAM.
+Для приложений, загружающих страницы в фоне. Расходует больше ОЗУ.
+
+Apps only get a button that opens the page in the computer's browser.
+Приложения получают только кнопку, которая открывает страницу в браузере компьютера.
+
+The number in the status bar does not include the RAM of this browser. It is shown separately, such as 38 MB + web 140 MB.
+Число в строке состояния не включает ОЗУ этого браузера. Оно показывается отдельно, например 38 МБ + веб 140 МБ.
+
+Device
+Устройство
+
+Language and time
+Язык и время
+
+Language, region, time zone and clock. Until you choose something, they are the same as on this computer.
+Язык, регион, часовой пояс и часы. Пока вы ничего не выбрали, они совпадают с компьютером.
+
+Status bar
+Строка состояния
+
+Show FPS
+Показывать FPS
+
+How many frames were really shown in the last second.
+Сколько кадров реально показано за последнюю секунду.
+
+Statistics
+Статистика
+
+Send statistics
+Отправлять статистику
+
+Once a day: how well Tinydroid ran, which apps crashed, and what kind of computer it runs on.
+Раз в день: как работал Tinydroid, какие приложения падали и на каком компьютере он запущен.
+
+Tinydroid sends statistics
+Tinydroid отправляет статистику
+
+Once a day Tinydroid reports how well it ran, which apps crashed, and what kind of computer it runs on. This helps us fix problems.
+Раз в день Tinydroid сообщает, как он работал, какие приложения падали и на каком компьютере он запущен. Это помогает нам исправлять проблемы.
+
+What is sent, and how to turn it off
+Что отправляется и как это отключить
+
+Cache in RAM
+Кэш в ОЗУ
+
+Temporary videos and pictures of apps are not written to the SSD. Applies from the next app you open.
+Временные видео и картинки приложений не пишутся на диск. Действует со следующего открытого приложения.
+
+Since Tinydroid was opened: {0} written to the SSD, {1} kept in RAM.
+С момента запуска Tinydroid: {0} записано на диск, {1} хранится в ОЗУ.
+
+Language and region
+Язык и регион
+
+Same as the computer
+Как на компьютере
+
+Same as the computer: {0}
+Как на компьютере: {0}
+
+Choose a language
+Выберите язык
+
+Search languages
+Поиск языков
+
+Time zone
+Часовой пояс
+
+Search cities
+Поиск городов
+
+24-hour format
+24-часовой формат
+
+# ---- Files ----
+
+Menu
+Меню
+
+Downloads
+Загрузки
+
+Pictures
+Изображения
+
+Camera
+Камера
+
+Videos
+Видео
+
+Music
+Музыка
+
+Documents
+Документы
+
+Computer
+Компьютер
+
+No files here yet
+Здесь пока нет файлов
+
+This folder can't be read
+Папку не удаётся прочитать
+
+today {0}
+сегодня {0}
+
+{0} selected
+Выбрано: {0}
+
+Select
+Выбрать
+
+Select all
+Выбрать все
+
+Sort by name
+По имени
+
+Newest first
+Сначала новые
+
+Largest first
+Сначала большие
+
+New folder
+Новая папка
+
+Folder name
+Имя папки
+
+Create
+Создать
+
+The folder can't be created
+Папку не удаётся создать
+
+Rename
+Переименовать
+
+That name can't be used
+Это имя нельзя использовать
+
+Copy
+Копировать
+
+Copy here
+Копировать сюда
+
+Copied
+Скопировано
+
+Move
+Переместить
+
+Move here
+Переместить сюда
+
+Moved
+Перемещено
+
+A folder can't be put inside itself
+Папку нельзя поместить внутрь себя
+
+Delete {0}?
+Удалить {0}?
+
+Delete {0} {0|file|files}?
+Удалить {0} {0|файл|файла|файлов}?
+
+Deleted
+Удалено
+
+Still busy with the last task
+Ещё выполняется предыдущая задача
+
+Failed: {0}
+Ошибка: {0}
+
+Folders can't be shared
+Папками нельзя поделиться
+
+Open folder on the computer
+Открыть папку на компьютере
+
+Details
+Подробности
+
+Location: {0}
+Расположение: {0}
+
+Modified: {0}
+Изменён: {0}
+
+Items: {0}
+Объектов: {0}
+
+Size: {0}
+Размер: {0}
+
+Type: {0}
+Тип: {0}
+
+Free space: {0}
+Свободно: {0}
+
+This picture is too large or can't be read
+Картинка слишком большая или не читается
+
+(Only the beginning is shown. The whole file has {0}.)
+(Показано только начало. Весь файл: {0}.)
+
+Choose a file
+Выберите файл
+
+Choose a folder
+Выберите папку
+
+Choose a picture
+Выберите картинку
+
+Choose a video
+Выберите видео
+
+Choose audio
+Выберите аудио
+
+Choose {0}
+Выберите {0}
+
+No more than {0}
+Не больше {0}
+
+Use this folder
+Использовать эту папку
+
+Save to
+Сохранить в
+
+Save
+Сохранить
+
+File name
+Имя файла
+
+Enter a name first
+Сначала введите имя
+
+Replace the file?
+Заменить файл?
+
+{0} is already in this folder.
+{0} уже есть в этой папке.
+
+Replace
+Заменить
+
+Keep both
+Оставить оба
+
+Can't write to this folder
+В эту папку нельзя записать
+
+Internal shared storage
+Внутреннее общее хранилище
+
+# ---- Installing apps ----
+
+Version {0}, {1}
+Версия {0}, {1}
+
+Install {0}?
+Установить {0}?
+
+The app is copied to Tinydroid and appears on the home screen.
+Приложение копируется в Tinydroid и появляется на главном экране.
+
+Installed, see the home screen
+Установлено, смотрите главный экран
+
+Install this app?
+Установить это приложение?
+
+Update this app? Its data stays.
+Обновить это приложение? Его данные сохранятся.
+
+Update
+Обновить
+
+Uninstall this app and delete its data?
+Удалить приложение и его данные?
+
+Reading the file
+Чтение файла
+
+Installing {0}: {1}%
+Установка {0}: {1}%
+
+Installing game data: {0}%
+Установка данных игры: {0}%
+
+Installed
+Установлено
+
+This app can't be installed
+Это приложение нельзя установить
+
+Not installed. {0}
+Не установлено. {0}
+
+The file is damaged, or it is not an APK.
+Файл повреждён или это не APK.
+
+This app only has code for other processors, not for arm64-v8a.
+В приложении есть код только для других процессоров, не для arm64-v8a.
+
+Its signature doesn't match the {0} that is already installed.
+Подпись не совпадает с {0}, который уже установлен.
+
+Uninstall the old one first if you still want to install this one.
+Сначала удалите старую версию, если всё же хотите установить эту.
+
+The file is incomplete, or it is not an app package.
+Файл неполный или это не пакет приложения.
+
+The list of its contents is damaged.
+Список его содержимого повреждён.
+
+The package ends too early.
+Пакет обрывается слишком рано.
+
+The package is incomplete or damaged.
+Пакет неполный или повреждён.
+
+{0} can't be read from the package.
+Не удаётся прочитать {0} из пакета.
+
+{0} is damaged.
+{0} повреждён.
+
+There is no app in it.
+В нём нет приложения.
+
+This is only a part of the app. Use the whole package (.xapk, .apks, .apkm).
+Это только часть приложения. Используйте весь пакет (.xapk, .apks, .apkm).
+
+There isn't enough storage space: {0} needed, {1} free.
+Не хватает места: нужно {0}, свободно {1}.
+
+{0} is no longer in the storage folder. Install the app again.
+{0} больше нет в папке хранилища. Установите приложение заново.
+
+{0} can't be opened because the file is damaged. Install the app again.
+{0} не открывается, файл повреждён. Установите приложение заново.
+
+There is no Play Store here
+Здесь нет Play Store
+
+This app is on Google Play, and Tinydroid has no Google Play. If it is open source, F-Droid may have it, too.
+Это приложение есть в Google Play, а в Tinydroid нет Google Play. Если оно открытое, оно может быть и в F-Droid.
+
+This page is on Google Play, and Tinydroid has no Google Play.
+Эта страница есть в Google Play, а в Tinydroid нет Google Play.
+
+Search in {0}
+Искать в {0}
+
+Search on the F-Droid site
+Искать на сайте F-Droid
+
+Open in the computer's browser
+Открыть в браузере компьютера
+
+# ---- Permissions and accounts ----
+
+Contacts
+Контакты
+
+Calendar
+Календарь
+
+SMS
+SMS
+
+Call logs
+Журнал звонков
+
+Allow {0} to access your contacts?
+Разрешить {0} доступ к вашим контактам?
+
+Allow {0} to access your calendar?
+Разрешить {0} доступ к вашему календарю?
+
+Allow {0} to send and view SMS messages?
+Разрешить {0} отправлять и читать SMS?
+
+Allow {0} to access your phone call logs?
+Разрешить {0} доступ к журналу звонков?
+
+Allow {0} to see which apps are used and when?
+Разрешить {0} видеть, какие приложения и когда используются?
+
+Allow {0} to display over other apps?
+Разрешить {0} показываться поверх других приложений?
+
+Allow {0} to change the settings of this device?
+Разрешить {0} менять настройки этого устройства?
+
+Allow {0} to install other apps?
+Разрешить {0} устанавливать другие приложения?
+
+Let {0} always run in the background?
+Разрешить {0} всегда работать в фоне?
+
+Always run in the background
+Всегда работать в фоне
+
+Set {0} as your default SMS app?
+Сделать {0} приложением SMS по умолчанию?
+
+Set {0} as your default phone app?
+Сделать {0} телефонным приложением по умолчанию?
+
+This app will be able to use SMS, contacts and call logs on this device.
+Это приложение сможет использовать SMS, контакты и журнал звонков на этом устройстве.
+
+Current default: {0}
+Сейчас по умолчанию: {0}
+
+Set as default
+Сделать по умолчанию
+
+Allow {0} to modify this item?
+Разрешить {0} изменить этот элемент?
+
+Allow {0} to modify {1} {1|item|items}?
+Разрешить {0} изменить {1} {1|элемент|элемента|элементов}?
+
+Allow {0} to move this item to trash?
+Разрешить {0} переместить этот элемент в корзину?
+
+Allow {0} to move {1} {1|item|items} to trash?
+Разрешить {0} переместить {1} {1|элемент|элемента|элементов} в корзину?
+
+Items in the trash are deleted after 30 days.
+Элементы в корзине удаляются через 30 дней.
+
+Allow {0} to move this item out of trash?
+Разрешить {0} вернуть этот элемент из корзины?
+
+Allow {0} to move {1} {1|item|items} out of trash?
+Разрешить {0} вернуть {1} {1|элемент|элемента|элементов} из корзины?
+
+Allow {0} to delete this item?
+Разрешить {0} удалить этот элемент?
+
+Allow {0} to delete {1} {1|item|items}?
+Разрешить {0} удалить {1} {1|элемент|элемента|элементов}?
+
+Connection request
+Запрос подключения
+
+{0} wants to set up a VPN connection that allows it to monitor network traffic. Only accept if you trust the source.
+{0} хочет настроить VPN-подключение, которое позволит ему следить за сетевым трафиком. Принимайте, только если доверяете источнику.
+
+Can't record the screen
+Запись экрана невозможна
+
+{0} wants to record or share the screen. This device can't do that yet.
+{0} хочет записывать или показывать экран. Это устройство пока так не умеет.
+
+Add account
+Добавить аккаунт
+
+Add account: {0}
+Добавить аккаунт: {0}
+
+Choose an account for {0}
+Выберите аккаунт для {0}
+
+No accounts
+Аккаунтов нет
+
+{0} wants to use an account of this device, but there is none that fits.
+{0} хочет использовать аккаунт этого устройства, но подходящего нет.
+
+No certificates
+Сертификатов нет
+
+{0} asks for a certificate to sign in, but there is none on this device.
+{0} запрашивает сертификат для входа, но на этом устройстве его нет.
+
+Certificates can't be installed on this device.
+Сертификаты нельзя установить на это устройство.
+
+Choose a contact
+Выберите контакт
+
+There are no contacts on this device yet.
+На этом устройстве пока нет контактов.
+
+Sounds
+Звуки
+
+Default sound
+Звук по умолчанию
+
+Silent
+Без звука
+
+Ringtone
+Звонок
+
+Notification sound
+Звук уведомлений
+
+Alarm sound
+Звук будильника
+
+# ---- Sharing, saving and printing ----
+
+This picture can't be opened
+Эту картинку нельзя открыть
+
+The picture can't be saved
+Картинку нельзя сохранить
+
+Install the app
+Установите приложение
+
+It opens right after that
+Оно откроется сразу после этого
+
+Save to Files
+Сохранить в Файлы
+
+In the Downloads folder
+В папку Загрузки
+
+Copy text
+Копировать текст
+
+Text copied
+Текст скопирован
+
+Saved to Downloads: {0}
+Сохранено в Загрузки: {0}
+
+{0} {0|file|files} saved to Downloads
+{0} {0|файл|файла|файлов} сохранено в Загрузки
+
+Print {0}
+Печать {0}
+
+Landscape
+Альбомная ориентация
+
+Save as PDF
+Сохранить как PDF
+
+This can't be printed
+Это нельзя напечатать
+
+Downloaded: {0}
+Загружено: {0}
+
+Couldn't download {0}
+Не удалось загрузить {0}
+
+Clear all
+Очистить всё
+
+Send
+Отправить
+
+Volume {0}%
+Громкость {0}%
+
+Browser on the computer
+Браузер на компьютере
+
+# ---- Messages from the system ----
+
+No apps can perform this action.
+Нет приложений для этого действия.
+
+{0} has no screen to open
+У {0} нет экрана для открытия
+
+Tinydroid has no settings page for this
+У Tinydroid нет страницы настроек для этого
+
+This device can't make phone calls
+Это устройство не может звонить
+
+This device has no camera
+На этом устройстве нет камеры
+
+There is no SMS app yet
+Приложения SMS пока нет
+
+There is no email app yet
+Почтового приложения пока нет
+
+There is no clock app yet
+Приложения часов пока нет
+
+There is no calendar app yet
+Приложения календаря пока нет
+
+This app only works in portrait
+Это приложение работает только в портретной ориентации
+
+This app only works in landscape
+Это приложение работает только в альбомной ориентации
+
+Web pages are turned off in the settings
+Веб-страницы отключены в настройках
+
+Web pages can't be shown here
+Веб-страницы здесь показать нельзя
+
+This computer has no Chrome or Chromium
+На этом компьютере нет Chrome или Chromium
+
+Full screen. F11 brings the window back, Esc is still the back button. The other buttons appear when the mouse touches the bottom edge.
+Полный экран. F11 возвращает окно, Esc по-прежнему кнопка Назад. Остальные кнопки появляются, когда мышь касается нижнего края.
+
+The next time you open this game, its picture will be sharper.
+В следующий раз, когда откроете эту игру, картинка будет чётче.
+
+The next time you open this game, its picture will be as sharp as the monitor. F11 brings the window back.
+В следующий раз, когда откроете эту игру, картинка будет такой же чёткой, как монитор. F11 возвращает окно.
+
+The graphics card can't keep up. The next time you open this game, its picture will be a little less sharp, so that it runs smoothly.
+Видеокарта не справляется. В следующий раз, когда откроете эту игру, картинка будет чуть менее чёткой, чтобы игра шла плавно.
+
+The graphics card isn't used this time, because Tinydroid stopped unexpectedly last time.
+В этот раз видеокарта не используется, потому что в прошлый раз Tinydroid неожиданно остановился.
+
+{0} has stopped: {1}.
+{0} остановился: {1}.
+
+it closed itself (code {0})
+он сам закрылся (код {0})
+
+The home screen
+Главный экран
+
+{0} didn't respond and was opened again.
+{0} не отвечал и был открыт заново.
+
+The app stopped while opening (code {0}).
+Приложение остановилось при открытии (код {0}).
+
+The app stopped because of an error.
+Приложение остановилось из-за ошибки.
+
+The app stopped because of an error and was opened again.
+Приложение остановилось из-за ошибки и было открыто заново.
+
+The app got stuck.
+Приложение зависло.
+
+The app got stuck and was opened again.
+Приложение зависло и было открыто заново.
+
+The details are in the storage folder, in the file tinydroid.log.
+Подробности — в папке storage, в файле tinydroid.log.
+
+# ---- Window of the computer ----
+
+Back
+Назад
+
+Home
+Домой
+
+Network on
+Сеть вкл.
+
+Network off
+Сеть выкл.
+
+Dynamic FPS
+Динамический FPS
+
+Window
+Окно
+
+Full screen
+Полный экран
+
+Exit full screen
+Выйти из полного экрана
+
+Dynamic (follows the monitor, as needed)
+Динамически (по монитору, по мере необходимости)
+
+Game mode: automatic
+Игровой режим: авто
+
+Game mode: on
+Игровой режим: вкл.
+
+Game mode: off
+Игровой режим: выкл.
+
+Rotate screen
+Повернуть экран
+
+Tinydroid home screen
+Главный экран Tinydroid
+
+game mode
+игровой режим
+
+Tinydroid, opening...
+Tinydroid, открытие...
+
+An app wants to open this page in the browser:
+Приложение хочет открыть эту страницу в браузере:
+
+Android apps
+Приложения Android
+
+All files
+Все файлы
+
+Too many files at once. Drag in a few at a time, or the folder they are in.
+Слишком много файлов сразу. Перетащите по несколько за раз или папку, в которой они лежат.
+
+The file can't be opened.
+Файл не удаётся открыть.
+
+Copied to Downloads: {0}
+Скопировано в Загрузки: {0}
+
+{0} {0|file|files} copied to Downloads
+{0} {0|файл|файла|файлов} скопировано в Загрузки
+
+{0} can't be copied: {1}
+{0} не удаётся скопировать: {1}
+
+The file can't be copied
+Файл не удаётся скопировать
+
+The file can't be copied to {0}
+Файл не удаётся скопировать в {0}
+
+Keyboard
+Клавиатура
+
+Rotate
+Повернуть
+
+Frames per second
+Кадры в секунду
+
+Connecting
+Подключение
+
+Disconnected, trying again
+Отключено, повторная попытка
+
+Copying {0}
+Копирование {0}
+
+{0} MB RAM, {1} MB of it can't be released
+{0} МБ ОЗУ, из них {1} МБ нельзя освободить
+
+browser for web pages: {0} MB
+браузер для веб-страниц: {0} МБ
+
+Put the .apk file into {0}/data/app
+Положите файл .apk в {0}/data/app
+
+Tinydroid is already running on this computer. A computer can only run one.
+Tinydroid уже запущен на этом компьютере. На компьютере может работать только один.
+
+Tinydroid is already running on this computer, as administrator. A computer can only run one.
+Tinydroid уже запущен на этом компьютере с правами администратора. На компьютере может работать только один.
+
+Tinydroid is already running on this computer: without a window, for another user or in a sandbox. A computer can only run one.
+Tinydroid уже запущен на этом компьютере: без окна, для другого пользователя или в песочнице. На компьютере может работать только один.
+
+Tinydroid can't make sure that it is the only one on this computer: {0}
+Tinydroid не может убедиться, что он на этом компьютере один: {0}
+
+Close that one first, then check again.
+Сначала закройте его, затем проверьте снова.
+
+The Tinydroid that is open can't take files right now. Try again later.
+Открытый Tinydroid сейчас не может принять файлы. Попробуйте позже.
+
+The Tinydroid that was opened before is stuck.
+Ранее открытый Tinydroid завис.
+
+End it and start again?
+Завершить его и запустить снова?
+
+The other Tinydroid doesn't close. End it in the Task Manager, then try again.
+Другой Tinydroid не закрывается. Завершите его в Диспетчере задач и попробуйте снова.
+
+Tinydroid {0} is still open.
+Tinydroid {0} всё ещё открыт.
+
+Another version of Tinydroid is still open.
+Другая версия Tinydroid всё ещё открыта.
+
+Close it and open Tinydroid {0}?
+Закрыть её и открыть Tinydroid {0}?
+
+The self-check needs two small test apps. Get {0} from the page where you got Tinydroid, unpack it into the folder of the program and try again.
+Для самопроверки нужны два маленьких тестовых приложения. Возьмите {0} на странице, откуда скачали Tinydroid, распакуйте в папку программы и попробуйте снова.
+
+Tinydroid can't start.
+Tinydroid не может запуститься.
+
+There is no file {0}.
+Файла {0} нет.
+
+The folder "image" is missing. It belongs next to {0}.
+Папка image отсутствует. Она должна лежать рядом с {0}.
+
+Extract the whole ZIP file to a folder first, then start {0} from there.
+Сначала распакуйте весь ZIP-архив в папку, затем запустите {0} оттуда.
+
+The folder "image" is from another version of Tinydroid and can't be adapted:
+Папка image от другой версии Tinydroid, и её нельзя адаптировать:
+
+Extract the ZIP of this version into a new, empty folder, and move only the folder "storage" there.
+Распакуйте ZIP этой версии в новую пустую папку и перенесите туда только папку storage.
+
+Tinydroid can't start itself again: {0}
+Tinydroid не может запустить себя заново: {0}
+
+Tinydroid stopped because of an error.
+Tinydroid остановился из-за ошибки.
+
+Tinydroid got stuck while starting.
+Tinydroid завис при запуске.
+
+Close Tinydroid?
+Закрыть Tinydroid?
+
+This app isn't responding.
+Приложение не отвечает.
+
+Open it again? If not, Tinydroid keeps waiting.
+Открыть его заново? Если нет, Tinydroid продолжит ждать.
+
+This app got stuck while opening.
+Приложение зависло при открытии.
+
+Go back to the home screen?
+Вернуться на главный экран?
+
+# ---- Keys for games ----
+
+Keys for games
+Клавиши для игр
+
+What the keys of the keyboard touch in a game, for each app.
+Чего касаются клавиши клавиатуры в игре, для каждого приложения.
+
+In a game that is made for fingers, a key can touch a place, swipe, move a stick or be another key. Ctrl+Shift+F9 in the game shows what the keys do there, and lets you change it.
+В игре, сделанной под пальцы, клавиша может касаться места, делать свайп, двигать стик или быть другой клавишей. Ctrl+Shift+F9 в игре показывает, что делают клавиши, и позволяет это изменить.
+
+Set up keys for another app
+Настроить клавиши для другого приложения
+
+{0} {0|key|keys}
+{0} {0|клавиша|клавиши|клавиш}
+
+Edit
+Изменить
+
+Copy to another app
+Скопировать в другое приложение
+
+Delete the keys of {0}?
+Удалить клавиши для {0}?
+
+{0} has keys already. Replace them?
+Для {0} уже есть клавиши. Заменить их?
+
+Open a game first, then press Ctrl+Shift+F9.
+Сначала откройте игру, затем нажмите Ctrl+Shift+F9.
+
+Press the key that is to do something here.
+Нажмите клавишу, которая должна что-то делать здесь.
+
+Press a key, or click a circle to delete it.
+Нажмите клавишу или щёлкните по кружку, чтобы удалить его.
+
+{0}: click the place that it touches, or drag for a swipe.
+{0}: щёлкните место, которого она касается, или протяните для свайпа.
+
+Stick
+Стик
+
+{0}: click the center of the stick, or drag from there to its edge. For other keys, press the ones for up, left, down and right.
+{0}: щёлкните центр стика или протяните оттуда к его краю. Для остальных клавиш нажмите клавиши вверх, влево, вниз и вправо.
+
+Another key
+Другая клавиша
+
+Press the key that is to be another one.
+Нажмите клавишу, которая должна стать другой.
+
+{0}: press the key that the app gets instead.
+{0}: нажмите клавишу, которую вместо неё получит приложение.
+
+{0} is used already. Replace it?
+{0} уже используется. Заменить?
+
+Space
+Пробел
